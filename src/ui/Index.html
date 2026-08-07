@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Ofícios</title>
+  <?!= include('ui/Estilos'); ?>
+</head>
+<body>
+  <div class="app">
+    <!-- ===================== Sidebar ===================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10l8-5 8 5v11M9 21v-6h6v6"/></svg>
+        </div>
+        <div style="overflow:hidden">
+          <div class="brand-title">Portal de Ofícios</div>
+          <div class="brand-sub">Cooperativa de Crédito</div>
+        </div>
+      </div>
+
+      <button class="cta" onclick="novoOficio()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Novo Ofício
+      </button>
+
+      <nav class="nav">
+        <button class="navlink active" data-tab="geracao" onclick="mostrarAba('geracao')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
+          Geração
+        </button>
+        <button class="navlink" data-tab="assinaturas" onclick="mostrarAba('assinaturas')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
+          Assinaturas
+          <span class="count hidden" id="badgePendentes">0</span>
+        </button>
+        <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
+          Arquivo Histórico
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="navlink" data-tab="config" onclick="mostrarAba('config')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          Configurações
+        </button>
+        <a class="navlink" href="https://www.gov.br/pt-br/servicos/assinatura-eletronica" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+          Ajuda gov.br
+        </a>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" onclick="fecharMenu()"></div>
+
+    <!-- ===================== Main ===================== -->
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="icon-btn hamburger" onclick="abrirMenu()" aria-label="Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-title">Gestão de Ofícios</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="search">
+            <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" id="buscaGlobal" placeholder="Buscar ofício..." oninput="buscaGlobalHandler(this.value)">
+          </div>
+          <button class="icon-btn" title="Configurações" onclick="mostrarAba('config')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="icon-btn" title="Usuário" id="btnUsuario">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <?!= include('ui/TabGeracao'); ?>
+        <?!= include('ui/TabAssinaturas'); ?>
+        <?!= include('ui/TabArquivo'); ?>
+        <?!= include('ui/TabConfig'); ?>
+      </main>
+
+      <footer class="footer">
+        <div><span class="status-dot"></span><span id="footerStatus">Conectado ao Google Apps Script</span></div>
+        <div class="links">
+          <a href="#" onclick="mostrarAba('config');return false;">Configurações</a>
+          <a href="https://assinador.iti.br/" target="_blank" rel="noopener">Assinador gov.br</a>
+          <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica" target="_blank" rel="noopener">Manuais GOV</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal de assinatura -->
+  <div id="modalAssinatura" class="overlay-modal hidden"></div>
+
+  <!-- Toast + overlay -->
+  <div id="toast" class="toast"></div>
+  <div id="overlay" class="overlay hidden"><div class="spinner"></div><span id="overlayMsg">Processando...</span></div>
+
+  <script>
+    var INITIAL_PARAMS = <?!= INITIAL_PARAMS ?>;
+  </script>
+  <?!= include('ui/Script'); ?>
+</body>
+</html>

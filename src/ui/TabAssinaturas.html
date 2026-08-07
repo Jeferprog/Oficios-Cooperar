@@ -1,0 +1,27 @@
+<!-- ===================== ABA: Assinaturas ===================== -->
+<section id="aba-assinaturas" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Assinaturas</h1>
+      <p class="page-sub">Ofícios aguardando assinatura eletrônica gov.br dos representantes.</p>
+    </div>
+    <button class="btn btn-ghost" onclick="carregarAssinaturas()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Atualizar
+    </button>
+  </div>
+
+  <div class="help-box" style="margin-bottom:24px;">
+    <strong style="color:var(--primary-2);">Fluxo de assinatura em duas etapas:</strong>
+    <ol>
+      <li>O <b>1º signatário</b> recebe um e-mail, baixa o PDF, assina no <a class="link-inline" href="https://assinador.iti.br/" target="_blank" rel="noopener">Assinador gov.br</a> e envia o arquivo assinado de volta.</li>
+      <li>Em seguida o <b>2º signatário</b> é notificado automaticamente e repete o processo. Ao final, o ofício é arquivado com as duas assinaturas.</li>
+    </ol>
+  </div>
+
+  <div id="listaAssinaturas" class="sign-list"></div>
+  <div id="assinaturasVazio" class="card hidden" style="margin-top:0;">
+    <div class="accent"></div>
+    <div class="empty">Nenhum ofício aguardando assinatura no momento.</div>
+  </div>
+</section>

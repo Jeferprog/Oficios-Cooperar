@@ -1,0 +1,10 @@
+# clasp — não versionar credenciais/ID do projeto
+.clasp.json
+.clasprc.json
+
+# Node
+node_modules/
+
+# SO
+.DS_Store
+Thumbs.db
