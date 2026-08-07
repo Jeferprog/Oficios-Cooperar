@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Portal de Ofícios - Geração</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#ffffff",
+                        "on-surface-variant": "#43474f",
+                        "on-primary": "#ffffff",
+                        "secondary": "#505f76",
+                        "error-container": "#ffdad6",
+                        "tertiary": "#001c10",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface-tint": "#3f5f92",
+                        "surface": "#f7f9fb",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#aac7ff",
+                        "inverse-on-surface": "#eff1f3",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#e0e3e5",
+                        "surface-dim": "#d8dadc",
+                        "secondary-container": "#d0e1fb",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "on-tertiary-container": "#00a874",
+                        "on-error-container": "#93000a",
+                        "on-secondary-container": "#54647a",
+                        "on-tertiary-fixed": "#002113",
+                        "on-primary-fixed": "#001b3e",
+                        "primary-container": "#002b5c",
+                        "surface-bright": "#f7f9fb",
+                        "on-background": "#191c1e",
+                        "surface-variant": "#e0e3e5",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "inverse-primary": "#aac7ff",
+                        "on-secondary-fixed": "#0b1c30",
+                        "inverse-surface": "#2d3133",
+                        "outline-variant": "#c4c6d0",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "background": "#f7f9fb",
+                        "on-primary-container": "#7594cb",
+                        "surface-container-high": "#e6e8ea",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#d3e4fe",
+                        "surface-container": "#eceef0",
+                        "on-primary-fixed-variant": "#264779",
+                        "primary": "#001736",
+                        "tertiary-container": "#003320",
+                        "outline": "#747780",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "surface-container-low": "#f2f4f6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "md": "24px",
+                        "margin-mobile": "16px",
+                        "xs": "8px",
+                        "gutter": "24px",
+                        "xl": "48px",
+                        "lg": "32px",
+                        "margin-desktop": "40px",
+                        "sm": "16px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Hide scrollbar for clean corporate look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex overflow-hidden">
+<!-- SideNavBar Component -->
+<nav class="hidden md:flex flex-col bg-surface-container-low dark:bg-surface-container-lowest docked left-0 h-full w-64 border-r border-outline-variant dark:border-outline flat no shadows flex flex-col h-screen py-md px-sm gap-xs z-50 flex-shrink-0">
+<!-- Header -->
+<div class="flex items-center gap-sm mb-lg px-xs">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary truncate">Portal de Ofícios</h1>
+<p class="font-label-md text-label-md text-on-surface-variant truncate">Cooperativa de Crédito</p>
+</div>
+</div>
+<!-- CTA -->
+<button class="w-full bg-primary text-on-primary rounded-full py-2 px-4 flex items-center justify-center gap-2 mb-md hover:bg-primary-container hover:text-on-primary-container transition-colors font-label-md text-label-md">
+<span class="material-symbols-outlined text-lg">add</span>
+            Novo Ofício
+        </button>
+<!-- Main Navigation -->
+<div class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1">
+<!-- Active Tab: Geração -->
+<a class="flex items-center gap-3 px-3 py-2 bg-secondary-container dark:bg-primary-container text-on-secondary-container dark:text-on-primary-container rounded-lg font-bold font-label-md text-label-md duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">edit_document</span>
+                Geração
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-dim transition-all rounded-lg font-label-md text-label-md duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">drive_file_rename</span>
+                Assinaturas
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-dim transition-all rounded-lg font-label-md text-label-md duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">history</span>
+                Arquivo Histórico
+            </a>
+</div>
+<!-- Footer Navigation -->
+<div class="mt-auto border-t border-outline-variant pt-xs flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-dim transition-all rounded-lg font-label-md text-label-md duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Configurações
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant dark:text-on-surface hover:bg-surface-container-high dark:hover:bg-surface-dim transition-all rounded-lg font-label-md text-label-md duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">help</span>
+                Suporte
+            </a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+<!-- TopNavBar Component -->
+<header class="bg-surface dark:bg-background border-b border-outline-variant dark:border-on-surface-variant flat no shadows flex justify-between items-center w-full px-margin-desktop h-16 max-w-full z-40 flex-shrink-0">
+<div class="flex items-center gap-4">
+<!-- Mobile menu toggle (omitted functionality for brevity) -->
+<button class="md:hidden p-2 -ml-2 text-on-surface-variant">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="font-headline-sm text-headline-sm font-bold text-primary dark:text-primary-fixed">
+                    Gestão de Ofícios
+                </div>
+</div>
+<div class="flex items-center gap-sm">
+<!-- Search (on_right) -->
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="pl-10 pr-4 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary w-64" placeholder="Buscar..." type="text"/>
+</div>
+<!-- Trailing Icons -->
+<button class="p-2 text-secondary dark:text-secondary-fixed-dim hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-full cursor-pointer active:opacity-80 transition-opacity">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 text-secondary dark:text-secondary-fixed-dim hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors rounded-full cursor-pointer active:opacity-80 transition-opacity">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Content Canvas -->
+<main class="flex-1 overflow-y-auto bg-background p-margin-mobile md:p-margin-desktop">
+<div class="max-w-[1200px] mx-auto">
+<!-- Page Header -->
+<div class="mb-lg">
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Geração de Ofício</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Preencha os dados da operação para estruturar o documento formal.</p>
+</div>
+<!-- Form Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md md:p-lg shadow-sm">
+<!-- Status Accent Bar -->
+<div class="h-1 bg-primary w-full absolute top-0 left-0 rounded-t-xl opacity-80"></div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-gutter relative pt-2">
+<!-- Section: Identificação -->
+<div class="col-span-1 md:col-span-12 border-b border-surface-variant pb-xs mb-xs">
+<h3 class="font-headline-sm text-headline-sm text-primary">Identificação da Operação</h3>
+</div>
+<!-- Modalidade -->
+<div class="col-span-1 md:col-span-12 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Modalidade (Código + Texto)</label>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="Ex: 1234 - Custeio Agrícola" type="text"/>
+</div>
+<!-- Associado -->
+<div class="col-span-1 md:col-span-8 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Associado</label>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="Nome Completo ou Razão Social" type="text"/>
+</div>
+<!-- CPF/CNPJ -->
+<div class="col-span-1 md:col-span-4 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">CPF/CNPJ</label>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="000.000.000-00" type="text"/>
+</div>
+<!-- Section: Condições -->
+<div class="col-span-1 md:col-span-12 border-b border-surface-variant pb-xs mb-xs mt-sm">
+<h3 class="font-headline-sm text-headline-sm text-primary">Condições e Valores</h3>
+</div>
+<!-- Valor da Operação -->
+<div class="col-span-1 md:col-span-4 flex flex-col gap-1 relative">
+<label class="font-label-md text-label-md text-on-surface-variant">Valor da Operação</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 text-on-surface-variant font-body-md">R$</span>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT pl-10 pr-3 py-2 font-body-md text-on-surface text-right focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="0,00" type="text"/>
+</div>
+</div>
+<!-- Prazo -->
+<div class="col-span-1 md:col-span-4 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Prazo (Meses)</label>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface text-right focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="Ex: 36" type="number"/>
+</div>
+<!-- Taxa Negociada -->
+<div class="col-span-1 md:col-span-4 flex flex-col gap-1 relative">
+<label class="font-label-md text-label-md text-on-surface-variant">Taxa Negociada (% a.m.)</label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT pr-10 pl-3 py-2 font-body-md text-on-surface text-right focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="0,00" type="text"/>
+<span class="absolute right-3 text-on-surface-variant font-body-md">%</span>
+</div>
+</div>
+<!-- Finalidade -->
+<div class="col-span-1 md:col-span-6 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Finalidade</label>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="Ex: Aquisição de Máquinas" type="text"/>
+</div>
+<!-- Produtos Ativos -->
+<div class="col-span-1 md:col-span-6 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Produtos Ativos</label>
+<input class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow" placeholder="Ex: Conta Corrente, Cartão, Seguros" type="text"/>
+</div>
+<!-- Garantias -->
+<div class="col-span-1 md:col-span-12 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Garantias</label>
+<textarea class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow resize-none" placeholder="Descreva as garantias vinculadas..." rows="2"></textarea>
+</div>
+<!-- Section: Justificativa -->
+<div class="col-span-1 md:col-span-12 border-b border-surface-variant pb-xs mb-xs mt-sm">
+<h3 class="font-headline-sm text-headline-sm text-primary">Justificativa</h3>
+</div>
+<!-- Motivo/Parecer -->
+<div class="col-span-1 md:col-span-12 flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface-variant">Motivo / Parecer do Gerente</label>
+<textarea class="w-full bg-surface border border-outline-variant rounded-DEFAULT px-3 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow resize-y" placeholder="Considerando o histórico positivo do associado, a capacidade de pagamento comprovada e as garantias apresentadas, somos de parecer favorável à concessão do crédito pleiteado para fortalecimento de sua atividade..." rows="6"></textarea>
+</div>
+<!-- Actions -->
+<div class="col-span-1 md:col-span-12 flex justify-end mt-md pt-md border-t border-surface-variant">
+<button class="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-sm">assignment_turned_in</span>
+                                Gerar Ofício e Iniciar Fluxo de Assinatura
+                            </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Footer Component Push -->
+<div class="mt-xl"></div>
+</main>
+<!-- Footer Component -->
+<footer class="bg-surface-container-highest dark:bg-surface-dim border-t border-outline-variant flat no shadows flex justify-between items-center w-full px-margin-desktop py-base z-40 flex-shrink-0 mt-auto">
+<div class="font-label-md text-label-md text-secondary dark:text-secondary-fixed">
+                © 2024 Cooperativa de Crédito. Status: Conectado ao Google Apps Script.
+            </div>
+<div class="flex gap-md">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:underline transition-all opacity-90 hover:opacity-100" href="#">Políticas Internas</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:underline transition-all opacity-90 hover:opacity-100" href="#">Manuais GOV</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary hover:underline transition-all opacity-90 hover:opacity-100" href="#">Suporte Técnico</a>
+</div>
+</footer>
+</div>
+</body></html>
