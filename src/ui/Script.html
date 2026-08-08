@@ -1,0 +1,596 @@
+<script>
+/* =========================================================================
+   Portal de Ofícios — lógica do cliente
+   ========================================================================= */
+
+var STATUS = {
+  AGUARDA_1: 'AGUARDANDO_ASSINATURA_1',
+  AGUARDA_2: 'AGUARDANDO_ASSINATURA_2',
+  FINALIZADO: 'FINALIZADO',
+  CANCELADO: 'CANCELADO'
+};
+
+var estado = { usuario: '', urlWebApp: '', config: {}, contadores: {} };
+var arquivoCache = [];
+var assinaturasCache = [];
+var modalCtx = { numero: null, token: null, base64: null, filename: null };
+
+/* ---------- Ponte com o servidor (Promise) ---------- */
+function gs(fnName) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    runner[fnName].apply(runner, args);
+  });
+}
+
+/* ---------- Inicialização ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  overlay(true, 'Carregando...');
+  gs('getEstadoInicial').then(function (e) {
+    estado = e || estado;
+    aplicarEstadoInicial();
+    overlay(false);
+    tratarDeepLink();
+  }).catch(function (err) {
+    overlay(false);
+    toast('Falha ao carregar: ' + err, 'err');
+  });
+});
+
+function aplicarEstadoInicial() {
+  document.getElementById('infoUsuario').textContent = estado.usuario || '—';
+  document.getElementById('infoUrl').textContent = estado.urlWebApp || '—';
+  atualizarBadges(estado.contadores || {});
+  aplicarSignatariosPadrao();
+}
+
+function tratarDeepLink() {
+  var p = (typeof INITIAL_PARAMS === 'object' && INITIAL_PARAMS) ? INITIAL_PARAMS : {};
+  if (p.page === 'assinatura' && p.numero && p.token) {
+    mostrarAba('assinaturas');
+    abrirAssinaturaPorToken(p.numero, p.token);
+  } else {
+    mostrarAba('geracao');
+  }
+}
+
+/* ---------- Navegação entre abas ---------- */
+function mostrarAba(nome) {
+  var paineis = document.querySelectorAll('.tab-panel');
+  for (var i = 0; i < paineis.length; i++) paineis[i].classList.add('hidden');
+  var alvo = document.getElementById('aba-' + nome);
+  if (alvo) alvo.classList.remove('hidden');
+
+  var links = document.querySelectorAll('.navlink[data-tab]');
+  for (var j = 0; j < links.length; j++) {
+    links[j].classList.toggle('active', links[j].getAttribute('data-tab') === nome);
+  }
+  fecharMenu();
+
+  if (nome === 'assinaturas') carregarAssinaturas();
+  else if (nome === 'arquivo') carregarArquivo();
+  else if (nome === 'config') carregarConfig();
+}
+
+function novoOficio() {
+  mostrarAba('geracao');
+  limparFormulario();
+  aplicarSignatariosPadrao();
+}
+
+function abrirMenu() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('scrim').classList.add('open');
+}
+function fecharMenu() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('scrim').classList.remove('open');
+}
+
+/* ---------- Badges / contadores ---------- */
+function atualizarBadges(c) {
+  var badge = document.getElementById('badgePendentes');
+  var n = Number(c.pendentes || 0);
+  badge.textContent = n;
+  badge.classList.toggle('hidden', n === 0);
+  document.getElementById('infoTotal').textContent = c.total != null ? c.total : '—';
+  document.getElementById('infoFinalizados').textContent = c.finalizados != null ? c.finalizados : '—';
+}
+function refreshBadges() {
+  gs('contarPorStatus').then(atualizarBadges).catch(function () {});
+}
+
+/* ==========================================================================
+   ABA GERAÇÃO
+   ========================================================================== */
+function aplicarSignatariosPadrao() {
+  var c = estado.config || {};
+  setSeVazio('sig1Nome', c.sig1_nome_padrao);
+  setSeVazio('sig1Email', c.sig1_email_padrao);
+  setSeVazio('sig1Cargo', c.sig1_cargo_padrao);
+  setSeVazio('sig2Nome', c.sig2_nome_padrao);
+  setSeVazio('sig2Email', c.sig2_email_padrao);
+  setSeVazio('sig2Cargo', c.sig2_cargo_padrao);
+}
+function setSeVazio(id, valor) {
+  var el = document.getElementById(id);
+  if (el && !el.value && valor) el.value = valor;
+}
+
+function inserirModeloParecer() {
+  var modalidade = val('modalidade') || '[MODALIDADE]';
+  var taxa = val('taxaNegociada') || '[TAXA]';
+  var cidade = (estado.config && estado.config.coop_cidade) ? estado.config.coop_cidade : '[CIDADE]';
+  var texto = 'É necessária a abertura de parâmetro referente à TAXA da modalidade ' + modalidade +
+    ', fixando a mínima em ' + taxa + '% a.m., para viabilizar a contratação de operações destinadas ' +
+    'ao atendimento do convênio firmado entre a cooperativa e a Prefeitura Municipal de ' + cidade +
+    ', conforme Termo de Credenciamento anexo, em conformidade com a negociação conduzida pela agência ' +
+    'e autorizada pela Direção da cooperativa.';
+  document.getElementById('motivoParecer').value = texto;
+}
+
+function coletarFormulario() {
+  return {
+    modalidade: val('modalidade'),
+    associado: val('associado'),
+    cpfCnpj: val('cpfCnpj'),
+    valorOperacao: parseMoeda(val('valorOperacao')),
+    prazoOperacao: val('prazoOperacao'),
+    taxaNegociada: parseTaxa(val('taxaNegociada')),
+    finalidade: val('finalidade'),
+    produtosAtivos: val('produtosAtivos'),
+    garantias: val('garantias'),
+    motivoParecer: val('motivoParecer'),
+    sig1Nome: val('sig1Nome'),
+    sig1Email: val('sig1Email'),
+    sig1Cargo: val('sig1Cargo'),
+    sig2Nome: val('sig2Nome'),
+    sig2Email: val('sig2Email'),
+    sig2Cargo: val('sig2Cargo')
+  };
+}
+
+function gerarOficio() {
+  var dados = coletarFormulario();
+  var faltando = [];
+  if (!dados.modalidade) faltando.push('Modalidade');
+  if (!dados.associado) faltando.push('Associado');
+  if (!dados.cpfCnpj) faltando.push('CPF/CNPJ');
+  if (!dados.valorOperacao) faltando.push('Valor da Operação');
+  if (!dados.sig1Nome || !dados.sig1Email) faltando.push('1º Signatário (nome e e-mail)');
+  if (!dados.sig2Nome || !dados.sig2Email) faltando.push('2º Signatário (nome e e-mail)');
+  if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
+
+  var btn = document.getElementById('btnGerar');
+  btn.disabled = true;
+  overlay(true, 'Gerando ofício e PDF...');
+  gs('criarOficio', dados).then(function (r) {
+    overlay(false); btn.disabled = false;
+    if (!r.ok) { toast(r.mensagem || 'Erro ao gerar.', 'err'); return; }
+    toast(r.mensagem, 'ok');
+    limparFormulario();
+    aplicarSignatariosPadrao();
+    refreshBadges();
+    mostrarAba('assinaturas');
+  }).catch(function (err) {
+    overlay(false); btn.disabled = false;
+    toast('Erro: ' + err, 'err');
+  });
+}
+
+function limparFormulario() {
+  var ids = ['modalidade','associado','cpfCnpj','valorOperacao','prazoOperacao','taxaNegociada',
+    'finalidade','produtosAtivos','garantias','motivoParecer',
+    'sig1Nome','sig1Email','sig1Cargo','sig2Nome','sig2Email','sig2Cargo'];
+  ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+/* ==========================================================================
+   ABA ASSINATURAS
+   ========================================================================== */
+function carregarAssinaturas() {
+  var lista = document.getElementById('listaAssinaturas');
+  lista.innerHTML = '<div class="sign-meta" style="padding:8px;">Carregando...</div>';
+  gs('listarOficios', 'pendentes').then(function (dados) {
+    assinaturasCache = dados || [];
+    renderAssinaturas(assinaturasCache);
+    atualizarBadges({ pendentes: assinaturasCache.length,
+      total: (estado.contadores || {}).total, finalizados: (estado.contadores || {}).finalizados });
+    refreshBadges();
+  }).catch(function (err) {
+    lista.innerHTML = '<div class="sign-meta" style="padding:8px;color:var(--error)">Erro: ' + esc(err) + '</div>';
+  });
+}
+
+function renderAssinaturas(lista) {
+  var box = document.getElementById('listaAssinaturas');
+  var vazio = document.getElementById('assinaturasVazio');
+  if (!lista.length) {
+    box.innerHTML = '';
+    vazio.classList.remove('hidden');
+    return;
+  }
+  vazio.classList.add('hidden');
+  box.innerHTML = lista.map(cardAssinatura).join('');
+}
+
+function cardAssinatura(o) {
+  var ordem = proximaOrdemDe(o.status);
+  var signerNome = ordem === 1 ? o.sig1Nome : o.sig2Nome;
+  var signerEmail = ordem === 1 ? o.sig1Email : o.sig2Email;
+  var topClass = ordem === 1 ? 'a1' : 'a2';
+  return '' +
+  '<div class="sign-card">' +
+    '<div class="top ' + topClass + '"></div>' +
+    '<div class="sign-card-body">' +
+      '<div class="sign-head">' +
+        '<div>' +
+          '<div class="sign-num">Nº ' + esc(o.numeroFormatado) + '</div>' +
+          '<div class="sign-assoc">' + esc(o.associado) + '</div>' +
+          '<div class="sign-meta">' + esc(o.modalidade) + '</div>' +
+        '</div>' +
+        pill(o.status, o.statusLabel) +
+      '</div>' +
+      '<div class="sign-meta mono">' + esc(o.valorFormatado) + ' · Criado em ' + formatarData(o.dataCriacao) + '</div>' +
+      stepper(o.status) +
+      '<div class="sign-meta">Pendente com: <b>' + esc(signerNome || '—') + '</b> · ' + esc(signerEmail || '') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">' +
+        '<button class="btn btn-primary" onclick="abrirModalAssinatura(' + o.numero + ')">Registrar assinatura</button>' +
+        '<button class="btn btn-ghost" onclick="reenviarEmail(' + o.numero + ')">Reenviar e-mail</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function proximaOrdemDe(status) {
+  if (status === STATUS.AGUARDA_1) return 1;
+  if (status === STATUS.AGUARDA_2) return 2;
+  return 0;
+}
+
+function stepper(status) {
+  var s1 = (status === STATUS.AGUARDA_1) ? 'active' : 'done';
+  var s2 = (status === STATUS.FINALIZADO) ? 'done' : (status === STATUS.AGUARDA_2 ? 'active' : '');
+  var s3 = (status === STATUS.FINALIZADO) ? 'done' : '';
+  var l1 = (s1 === 'done') ? 'done' : '';
+  var l2 = (s2 === 'done') ? 'done' : '';
+  function node(cls, txt, icon) {
+    return '<div class="step ' + cls + '"><span class="circle">' + icon + '</span><span class="txt">' + txt + '</span></div>';
+  }
+  var chk = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  return '<div class="stepper">' +
+    node(s1, '1ª assinatura', s1 === 'done' ? chk : '1') +
+    '<span class="step-line ' + l1 + '"></span>' +
+    node(s2, '2ª assinatura', s2 === 'done' ? chk : '2') +
+    '<span class="step-line ' + l2 + '"></span>' +
+    node(s3, 'Concluído', s3 === 'done' ? chk : '3') +
+  '</div>';
+}
+
+function pill(status, label) {
+  var cls = status === STATUS.FINALIZADO ? 'finalizado' : (status === STATUS.CANCELADO ? 'cancelado' : 'aguarda');
+  return '<span class="pill ' + cls + '"><span class="dot"></span>' + esc(label || status) + '</span>';
+}
+
+function abrirModalAssinatura(numero) {
+  var o = null;
+  for (var i = 0; i < assinaturasCache.length; i++) {
+    if (Number(assinaturasCache[i].numero) === Number(numero)) { o = assinaturasCache[i]; break; }
+  }
+  if (!o) { toast('Ofício não encontrado na lista.', 'err'); return; }
+  abrirModalComOficio(o);
+}
+
+function abrirAssinaturaPorToken(numero, token) {
+  overlay(true, 'Abrindo protocolo...');
+  gs('obterParaAssinatura', numero, token).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Não foi possível abrir.', 'err'); return; }
+    abrirModalComOficio(r.oficio);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function abrirModalComOficio(o) {
+  modalCtx = { numero: o.numero, token: o.token, base64: null, filename: null };
+  var ordem = proximaOrdemDe(o.status);
+  var signerNome = ordem === 1 ? o.sig1Nome : o.sig2Nome;
+  var assinadorUrl = (estado.config && estado.config.gov_assinador_url) || 'https://assinador.iti.br/';
+
+  var conteudoFinalizado = '' +
+    '<div class="pill finalizado" style="align-self:flex-start;"><span class="dot"></span>Finalizado</div>' +
+    '<p>Este ofício já possui as duas assinaturas. Você pode baixá-lo no Arquivo Histórico.</p>';
+
+  var conteudoFluxo = '' +
+    '<div class="sign-meta">Assinatura pendente: <b>' + esc(signerNome || '—') + '</b> (' + ordem + 'º signatário)</div>' +
+    '<div class="help-box">' +
+      '<b style="color:var(--primary-2)">Passo 1 —</b> Baixe o PDF atual do ofício.' +
+      '<div style="margin-top:10px;"><button class="btn btn-ghost" onclick="baixarParaAssinar()">' + iconDownload() + ' Baixar PDF</button></div>' +
+    '</div>' +
+    '<div class="help-box">' +
+      '<b style="color:var(--primary-2)">Passo 2 —</b> Assine o PDF baixado no portal gov.br com sua conta.' +
+      '<div style="margin-top:10px;"><a class="btn btn-ghost" href="' + assinadorUrl + '" target="_blank" rel="noopener">' + iconExternal() + ' Abrir Assinador gov.br</a></div>' +
+    '</div>' +
+    '<div class="help-box">' +
+      '<b style="color:var(--primary-2)">Passo 3 —</b> Envie o PDF já assinado.' +
+      '<label class="dropzone" id="dropzone" style="margin-top:10px;display:block;">' +
+        iconUpload() +
+        '<div>Clique para selecionar o PDF assinado</div>' +
+        '<div class="fname" id="dropFname"></div>' +
+        '<input type="file" accept="application/pdf" style="display:none;" onchange="lerArquivoAssinado(this)">' +
+      '</label>' +
+      '<div style="margin-top:12px;text-align:right;">' +
+        '<button class="btn btn-primary" id="btnEnviarAssinatura" disabled onclick="enviarAssinatura()">Enviar assinatura</button>' +
+      '</div>' +
+    '</div>';
+
+  var html = '' +
+  '<div class="modal">' +
+    '<div class="accent"></div>' +
+    '<div class="modal-body">' +
+      '<div class="modal-head">' +
+        '<div class="modal-title">Assinatura — Ofício Nº ' + esc(o.numeroFormatado) + '</div>' +
+        '<button class="icon-btn" onclick="fecharModal()" aria-label="Fechar">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+      '</div>' +
+      stepper(o.status) +
+      '<div class="info-row"><span class="k">Associado</span><span class="v">' + esc(o.associado) + '</span></div>' +
+      '<div class="info-row"><span class="k">Modalidade</span><span class="v">' + esc(o.modalidade) + '</span></div>' +
+      '<div class="info-row"><span class="k">Valor</span><span class="v mono">' + esc(o.valorFormatado) + '</span></div>' +
+      (ordem === 0 ? conteudoFinalizado : conteudoFluxo) +
+    '</div>' +
+  '</div>';
+
+  var modal = document.getElementById('modalAssinatura');
+  modal.innerHTML = html;
+  modal.classList.remove('hidden');
+  modal.onclick = function (ev) { if (ev.target === modal) fecharModal(); };
+}
+
+function fecharModal() {
+  var modal = document.getElementById('modalAssinatura');
+  modal.classList.add('hidden');
+  modal.innerHTML = '';
+}
+
+function baixarParaAssinar() {
+  overlay(true, 'Baixando PDF...');
+  gs('obterPdfParaAssinar', modalCtx.numero, modalCtx.token).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function lerArquivoAssinado(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  if (file.type && file.type.indexOf('pdf') === -1) { toast('Envie um arquivo PDF.', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var dataUrl = reader.result;
+    modalCtx.base64 = String(dataUrl).split(',')[1] || '';
+    modalCtx.filename = file.name;
+    var fn = document.getElementById('dropFname');
+    if (fn) fn.textContent = file.name;
+    var btn = document.getElementById('btnEnviarAssinatura');
+    if (btn) btn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function enviarAssinatura() {
+  if (!modalCtx.base64) { toast('Selecione o PDF assinado.', 'err'); return; }
+  var btn = document.getElementById('btnEnviarAssinatura');
+  if (btn) btn.disabled = true;
+  overlay(true, 'Registrando assinatura...');
+  gs('registrarAssinatura', {
+    numero: modalCtx.numero, token: modalCtx.token,
+    base64: modalCtx.base64, filename: modalCtx.filename
+  }).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao registrar.', 'err'); if (btn) btn.disabled = false; return; }
+    toast(r.mensagem, 'ok');
+    fecharModal();
+    carregarAssinaturas();
+    refreshBadges();
+  }).catch(function (err) {
+    overlay(false); if (btn) btn.disabled = false; toast('Erro: ' + err, 'err');
+  });
+}
+
+function reenviarEmail(numero) {
+  overlay(true, 'Reenviando e-mail...');
+  gs('reenviarNotificacao', numero).then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   ABA ARQUIVO HISTÓRICO
+   ========================================================================== */
+function carregarArquivo() {
+  var tbody = document.getElementById('tabelaArquivo');
+  tbody.innerHTML = '<tr><td colspan="7" class="empty">Carregando...</td></tr>';
+  gs('listarOficios', 'finalizados').then(function (dados) {
+    arquivoCache = dados || [];
+    filtrarArquivo();
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty" style="color:var(--error)">Erro: ' + esc(err) + '</td></tr>';
+  });
+}
+
+function filtrarArquivo() {
+  var fn = (document.getElementById('filtroNumero').value || '').toLowerCase().trim();
+  var fa = (document.getElementById('filtroAssociado').value || '').toLowerCase().trim();
+  var lista = arquivoCache.filter(function (o) {
+    var okN = !fn || String(o.numeroFormatado).toLowerCase().indexOf(fn) > -1 || String(o.numero).indexOf(fn) > -1;
+    var okA = !fa || String(o.associado).toLowerCase().indexOf(fa) > -1;
+    return okN && okA;
+  });
+  renderArquivo(lista);
+}
+
+function renderArquivo(lista) {
+  var tbody = document.getElementById('tabelaArquivo');
+  var contador = document.getElementById('arquivoContador');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Nenhum ofício finalizado encontrado.</td></tr>';
+    contador.textContent = '0 registros';
+    return;
+  }
+  tbody.innerHTML = lista.map(function (o) {
+    return '<tr>' +
+      '<td class="num">Nº ' + esc(o.numeroFormatado) + '</td>' +
+      '<td>' + formatarData(o.dataAssinatura2 || o.dataCriacao) + '</td>' +
+      '<td>' + esc(o.associado) + '</td>' +
+      '<td>' + esc(o.modalidade) + '</td>' +
+      '<td class="val">' + esc(o.valorFormatado) + '</td>' +
+      '<td>' + pill(o.status, o.statusLabel) + '</td>' +
+      '<td class="center">' +
+        '<button class="icon-btn" title="Baixar PDF assinado" onclick="baixarFinal(' + o.numero + ')">' + iconDownload() + '</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  contador.textContent = lista.length + ' de ' + arquivoCache.length + ' registro(s)';
+}
+
+function baixarFinal(numero) {
+  overlay(true, 'Baixando PDF...');
+  gs('baixarPdf', numero, 'assinado').then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function buscaGlobalHandler(v) {
+  if (!v) return;
+  if (!document.getElementById('aba-arquivo') || document.getElementById('aba-arquivo').classList.contains('hidden')) {
+    mostrarAba('arquivo');
+  }
+  var alvo = document.getElementById('filtroAssociado');
+  if (alvo) { alvo.value = v; filtrarArquivo(); }
+}
+
+/* ==========================================================================
+   ABA CONFIGURAÇÕES
+   ========================================================================== */
+function carregarConfig() {
+  var c = estado.config || {};
+  ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
+   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
+   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'].forEach(function (k) {
+    var el = document.getElementById('cfg_' + k);
+    if (el) el.value = c[k] || '';
+  });
+}
+
+function salvarConfig() {
+  var novas = {};
+  ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
+   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
+   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'].forEach(function (k) {
+    var el = document.getElementById('cfg_' + k);
+    if (el) novas[k] = el.value;
+  });
+  overlay(true, 'Salvando...');
+  gs('salvarConfiguracoes', novas).then(function (c) {
+    overlay(false);
+    estado.config = c;
+    toast('Configurações salvas.', 'ok');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   Utilidades
+   ========================================================================== */
+function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function formatarData(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return esc(iso);
+  var dd = ('0' + d.getDate()).slice(-2);
+  var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+  return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+function parseMoeda(str) {
+  if (!str) return 0;
+  var s = String(str).replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '');
+  var n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+function parseTaxa(str) {
+  if (!str) return 0;
+  var n = parseFloat(String(str).replace(/\./g, '').replace(',', '.'));
+  return isNaN(n) ? 0 : n;
+}
+
+function mascaraMoeda(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (!v) { el.value = ''; return; }
+  el.value = (parseInt(v, 10) / 100)
+    .toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function mascaraTaxa(el) {
+  var v = el.value.replace(/[^\d,]/g, '');
+  var partes = v.split(',');
+  if (partes.length > 2) v = partes[0] + ',' + partes.slice(1).join('');
+  el.value = v;
+}
+function mascaraCpfCnpj(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (v.length <= 11) {
+    v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  } else {
+    v = v.substring(0, 14);
+    v = v.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+         .replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+  }
+  el.value = v;
+}
+
+function downloadBase64(base64, filename, mime) {
+  try {
+    var bin = atob(base64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], { type: mime || 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename || 'oficio.pdf';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  } catch (e) {
+    toast('Não foi possível baixar o arquivo.', 'err');
+  }
+}
+
+var _toastTimer = null;
+function toast(msg, tipo) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function () { t.className = 'toast'; }, 4500);
+}
+function overlay(mostrar, msg) {
+  var o = document.getElementById('overlay');
+  if (msg) document.getElementById('overlayMsg').textContent = msg;
+  o.classList.toggle('hidden', !mostrar);
+}
+
+/* ---------- Ícones inline ---------- */
+function iconDownload() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>'; }
+function iconUpload() { return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>'; }
+function iconExternal() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'; }
+</script>

@@ -1,0 +1,117 @@
+<!-- ===================== ABA: Geração ===================== -->
+<section id="aba-geracao" class="tab-panel">
+  <div class="page-head">
+    <h1 class="page-title">Geração de Ofício</h1>
+    <p class="page-sub">Preencha os dados da operação para estruturar o documento formal.</p>
+  </div>
+
+  <div class="card">
+    <div class="accent"></div>
+    <div class="card-body">
+      <form id="formOficio" class="form-grid" onsubmit="return false;">
+
+        <!-- Identificação -->
+        <h3 class="section-title">Identificação da Operação</h3>
+
+        <div class="field col-12">
+          <label class="label" for="modalidade">Modalidade (Código + Texto)</label>
+          <input class="input" id="modalidade" type="text" placeholder="Ex: 7698 - Micro Crédito PNMPO PJ - Pré">
+        </div>
+
+        <div class="field col-8">
+          <label class="label" for="associado">Associado</label>
+          <input class="input" id="associado" type="text" placeholder="Nome Completo ou Razão Social">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="cpfCnpj">CPF/CNPJ</label>
+          <input class="input" id="cpfCnpj" type="text" placeholder="000.000.000-00" oninput="mascaraCpfCnpj(this)">
+        </div>
+
+        <!-- Condições e Valores -->
+        <h3 class="section-title">Condições e Valores</h3>
+
+        <div class="field col-4">
+          <label class="label" for="valorOperacao">Valor da Operação</label>
+          <div class="input-wrap">
+            <span class="prefix">R$</span>
+            <input class="input has-prefix right" id="valorOperacao" type="text" inputmode="decimal" placeholder="0,00" oninput="mascaraMoeda(this)">
+          </div>
+        </div>
+        <div class="field col-4">
+          <label class="label" for="prazoOperacao">Prazo da Operação</label>
+          <input class="input" id="prazoOperacao" type="text" placeholder="Ex: 36 meses">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="taxaNegociada">Taxa Negociada (% a.m.)</label>
+          <div class="input-wrap">
+            <input class="input has-suffix right" id="taxaNegociada" type="text" inputmode="decimal" placeholder="0,00" oninput="mascaraTaxa(this)">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field col-6">
+          <label class="label" for="finalidade">Finalidade do Crédito</label>
+          <input class="input" id="finalidade" type="text" placeholder="Ex: Aquisição de máquinas">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="produtosAtivos">Produtos Ativos</label>
+          <input class="input" id="produtosAtivos" type="text" placeholder="Ex: Conta Corrente, Cartão, Seguros">
+        </div>
+
+        <div class="field col-12">
+          <label class="label" for="garantias">Garantias da Operação</label>
+          <textarea class="textarea" id="garantias" rows="2" placeholder="Descreva as garantias vinculadas..."></textarea>
+        </div>
+
+        <!-- Justificativa -->
+        <h3 class="section-title">Justificativa</h3>
+
+        <div class="field col-12">
+          <label class="label" for="motivoParecer">
+            Motivo da Contratação / Parecer de Defesa do Crédito
+            <a href="#" class="link-inline" style="text-transform:none;letter-spacing:0;font-weight:600;margin-left:8px;" onclick="inserirModeloParecer();return false;">inserir texto modelo</a>
+          </label>
+          <textarea class="textarea" id="motivoParecer" rows="6" placeholder="Ex: É necessária a abertura de parâmetro referente à TAXA da modalidade 7698 – MICRO CRÉDITO PNMPO PJ – PRÉ, fixando a mínima em 1,50% a.m., para viabilizar a contratação de operações destinadas ao atendimento do convênio firmado entre a cooperativa e a Prefeitura Municipal..."></textarea>
+        </div>
+
+        <!-- Signatários -->
+        <h3 class="section-title">Signatários — Assinatura gov.br (em sequência)</h3>
+
+        <div class="field col-6">
+          <label class="label" for="sig1Nome">1º Signatário — Nome</label>
+          <input class="input" id="sig1Nome" type="text" placeholder="Nome do representante">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="sig1Email">1º Signatário — E-mail</label>
+          <input class="input" id="sig1Email" type="email" placeholder="email@cooperativa.coop.br">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="sig1Cargo">1º Signatário — Cargo/Função</label>
+          <input class="input" id="sig1Cargo" type="text" placeholder="Ex: Gerente de Agência">
+        </div>
+
+        <div class="field col-6">
+          <label class="label" for="sig2Nome">2º Signatário — Nome</label>
+          <input class="input" id="sig2Nome" type="text" placeholder="Nome do representante">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="sig2Email">2º Signatário — E-mail</label>
+          <input class="input" id="sig2Email" type="email" placeholder="email@cooperativa.coop.br">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="sig2Cargo">2º Signatário — Cargo/Função</label>
+          <input class="input" id="sig2Cargo" type="text" placeholder="Ex: Diretor Executivo">
+        </div>
+
+        <!-- Ações -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="limparFormulario()">Limpar</button>
+          <button type="button" class="btn btn-primary" id="btnGerar" onclick="gerarOficio()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            Gerar Ofício e Iniciar Fluxo de Assinatura
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
