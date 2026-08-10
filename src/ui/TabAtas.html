@@ -1,40 +1,137 @@
-<!-- ===================== MÓDULO: Atas (em preparação) ===================== -->
-<section id="aba-atas-inicio" class="tab-panel hidden">
+<!-- ===================== MÓDULO ATAS: Registrar ===================== -->
+<section id="aba-atas-registro" class="tab-panel hidden">
   <div class="page-head">
-    <h1 class="page-title">Gerenciador de Atas</h1>
-    <p class="page-sub">Módulo reservado — a estrutura da plataforma já está pronta para recebê-lo.</p>
+    <h1 class="page-title" id="ataFormTitulo">Registrar Ata</h1>
+    <p class="page-sub">Cadastre os dados da reunião, os participantes e anexe o PDF final da ata.</p>
   </div>
 
-  <div class="card" style="margin-bottom:24px;">
+  <div class="card">
     <div class="accent"></div>
     <div class="card-body">
-      <h3 style="color:var(--primary-2);font-size:20px;font-weight:600;margin-bottom:8px;">Como este módulo será construído</h3>
-      <p style="color:var(--on-surface-variant);font-size:15px;margin-bottom:16px;">
-        Assim como o módulo de Ofícios, o gerenciador de atas terá suas próprias abas
-        (geração, assinaturas e arquivo), sua própria numeração, seus documentos no Drive
-        e seus registros na planilha — tudo dentro desta aba da plataforma.
-      </p>
-      <div class="help-box">
-        <strong style="color:var(--primary-2);">Para montá-lo, descreva:</strong>
-        <ol>
-          <li><b>Tipos de reunião/ata</b> — ex.: Assembleia, Reunião de Diretoria, Comitê de Crédito...</li>
-          <li><b>Campos da ata</b> — data e hora, local, pauta, deliberações, participantes...</li>
-          <li><b>Numeração</b> — sequência própria por tipo? Reinicia a cada ano?</li>
-          <li><b>Assinaturas</b> — quem assina e quantos são (2 fixos como nos ofícios, ou todos os presentes)?</li>
-          <li><b>Modelo do documento</b> — se houver um modelo padrão (.docx/.pdf), melhor ainda.</li>
-          <li><b>Notificações</b> — quem deve ser avisado por e-mail e em quais momentos.</li>
-        </ol>
+      <form id="formAta" class="form-grid" onsubmit="return false;">
+        <input type="hidden" id="ata_id">
+
+        <h3 class="section-title">Identificação da Reunião</h3>
+
+        <div class="field col-5">
+          <label class="label" for="ata_tipo">Tipo de reunião / ata</label>
+          <input class="input" id="ata_tipo" type="text" list="tiposReuniao" placeholder="Ex: Conselho Fiscal, Assembleia...">
+          <datalist id="tiposReuniao">
+            <option value="Assembleia Geral Ordinária"></option>
+            <option value="Assembleia Geral Extraordinária"></option>
+            <option value="Reunião de Diretoria"></option>
+            <option value="Reunião do Conselho de Administração"></option>
+            <option value="Reunião do Conselho Fiscal"></option>
+            <option value="Comitê de Crédito"></option>
+          </datalist>
+        </div>
+        <div class="field col-3">
+          <label class="label" for="ata_numero">Número (manual)</label>
+          <input class="input" id="ata_numero" type="text" placeholder="Ex: 06/2026">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="ata_dataHora">Data e hora</label>
+          <input class="input" id="ata_dataHora" type="datetime-local">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="ata_local">Local</label>
+          <input class="input" id="ata_local" type="text" placeholder="Ex: Sede da cooperativa — Av. Getúlio Vargas, 380, Humaitá/RS">
+        </div>
+
+        <h3 class="section-title">Conteúdo</h3>
+        <div class="field col-12">
+          <label class="label" for="ata_pauta">Pauta (resumo)</label>
+          <textarea class="textarea" id="ata_pauta" rows="3" placeholder="Resumo dos assuntos tratados..."></textarea>
+        </div>
+        <div class="field col-12">
+          <label class="label" for="ata_deliberacoes">Deliberações (descrição completa)</label>
+          <textarea class="textarea" id="ata_deliberacoes" rows="8" placeholder="Descrição completa das deliberações da reunião..."></textarea>
+        </div>
+
+        <h3 class="section-title">Participantes e Assinaturas</h3>
+        <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
+          Informe nome e cargo de cada participante e marque quem assinou (as assinaturas são físicas).
+        </p>
+        <div class="col-12">
+          <div class="part-head">
+            <span>Nome</span><span>Cargo</span><span class="center">Assinou</span><span></span>
+          </div>
+          <div id="listaParticipantes"></div>
+          <button type="button" class="btn btn-ghost" style="margin-top:12px;" onclick="addParticipante()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Adicionar participante
+          </button>
+        </div>
+
+        <h3 class="section-title">Arquivo da Ata</h3>
+        <div class="field col-12">
+          <label class="label">PDF final da ata (assinado)</label>
+          <label class="dropzone" style="display:block;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+            <div>Clique para selecionar o PDF da ata</div>
+            <div class="fname" id="ata_pdf_nome"></div>
+            <input type="file" accept="application/pdf" style="display:none;" onchange="lerPdfAta(this)">
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="novaAta()">Limpar</button>
+          <button type="button" class="btn btn-ghost" onclick="gerarDocAtaUi()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+            Gerar documento
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="salvarAtaUi(false)">Salvar rascunho</button>
+          <button type="button" class="btn btn-primary" onclick="salvarAtaUi(true)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            Salvar e concluir
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MÓDULO ATAS: Repositório ===================== -->
+<section id="aba-atas-repositorio" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Repositório de Atas</h1>
+      <p class="page-sub">Atas registradas e concluídas, com download do PDF.</p>
+    </div>
+    <div class="filters">
+      <div class="search-box">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input type="text" id="filtroAtaNumero" placeholder="Buscar por número..." oninput="filtrarAtas()">
+      </div>
+      <div class="search-box">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span>
+        <input type="text" id="filtroAtaTipo" placeholder="Buscar por tipo..." oninput="filtrarAtas()">
       </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="accent" style="background:var(--pending);"></div>
-    <div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-      <span class="pill aguarda"><span class="dot"></span>Aguardando especificação</span>
-      <span style="color:var(--on-surface-variant);font-size:14px;">
-        Enquanto isso, o módulo de Ofícios continua funcionando normalmente na aba ao lado.
-      </span>
+  <div class="card table-card">
+    <div class="accent"></div>
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:110px;">Número</th>
+            <th>Tipo de reunião</th>
+            <th style="width:150px;">Data/Hora</th>
+            <th style="width:130px;text-align:center;">Assinaturas</th>
+            <th style="width:140px;">Status</th>
+            <th style="width:130px;text-align:center;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaAtas">
+          <tr><td colspan="6" class="empty">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span id="atasContador">—</span>
+      <span style="font-size:12px;">Mais recentes primeiro</span>
     </div>
   </div>
 </section>

@@ -134,11 +134,15 @@ button{font-family:inherit;cursor:pointer;}
 .col-12{grid-column:span 12;}
 .col-8{grid-column:span 12;}
 .col-6{grid-column:span 12;}
+.col-5{grid-column:span 12;}
 .col-4{grid-column:span 12;}
+.col-3{grid-column:span 12;}
 @media(min-width:768px){
   .col-8{grid-column:span 8;}
   .col-6{grid-column:span 6;}
+  .col-5{grid-column:span 5;}
   .col-4{grid-column:span 4;}
+  .col-3{grid-column:span 3;}
 }
 .field{display:flex;flex-direction:column;gap:6px;}
 .label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
@@ -270,6 +274,19 @@ td.center{text-align:center;}
   display:flex;align-items:center;justify-content:center;background:var(--surface-low);overflow:hidden;padding:6px;}
 .logo-preview img{max-width:100%;max-height:100%;object-fit:contain;display:none;}
 .logo-preview span{font-size:12px;color:var(--on-surface-variant);}
+
+/* ---------- Participantes da ata ---------- */
+.part-head,.part-row{display:grid;grid-template-columns:1fr 1fr 80px 40px;gap:10px;align-items:center;}
+.part-head{padding:0 4px 6px;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--on-surface-variant);}
+.part-head .center{text-align:center;}
+.part-row{margin-bottom:8px;}
+.part-check{display:flex;align-items:center;justify-content:center;}
+.part-check input{width:20px;height:20px;accent-color:var(--primary-2);cursor:pointer;}
+@media(max-width:640px){
+  .part-head{display:none;}
+  .part-row{grid-template-columns:1fr 1fr 44px 36px;gap:6px;}
+}
 
 /* ---------- Footer ---------- */
 .footer{background:var(--surface-container-highest);border-top:1px solid var(--outline-variant);

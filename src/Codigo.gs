@@ -14,7 +14,8 @@ function doGet(e) {
   t.INITIAL_PARAMS = JSON.stringify({
     page: params.page || '',
     numero: params.numero || '',
-    token: params.token || ''
+    token: params.token || '',
+    id: params.id || ''
   });
   return t.evaluate()
     .setTitle('Portal de Ofícios - Cooperativa de Crédito')

@@ -28,33 +28,65 @@
           <input class="input" id="cfg_oficio_assunto_prefixo" type="text" placeholder="Abertura de Parâmetro">
         </div>
 
-        <h3 class="section-title">Numeração e Logo do Ofício</h3>
+        <h3 class="section-title">Numeração e Notificações</h3>
 
         <div class="field col-4">
-          <label class="label" for="cfg_numero_inicial">Número inicial da sequência</label>
+          <label class="label" for="cfg_numero_inicial">Número inicial (ofícios)</label>
           <input class="input right" id="cfg_numero_inicial" type="number" min="1" step="1" placeholder="1">
-          <span class="hint">O próximo ofício será sempre o maior número já emitido + 1, nunca abaixo deste valor.</span>
+          <span class="hint">O próximo ofício será sempre o maior número já emitido + 1, nunca abaixo deste valor. (Atas têm numeração manual.)</span>
+        </div>
+        <div class="field col-8">
+          <label class="label" for="cfg_ata_email_conclusao">E-mail para notificação de conclusão de ata</label>
+          <input class="input" id="cfg_ata_email_conclusao" type="email" placeholder="destinatario@cooperativa.coop.br">
+          <span class="hint">Recebe um aviso sempre que uma ata for concluída no repositório.</span>
         </div>
 
-        <div class="field col-8">
-          <label class="label">Logo do cabeçalho (canto direito do ofício)</label>
+        <h3 class="section-title">Logo do Cabeçalho</h3>
+
+        <div class="field col-12">
+          <label class="label">Logo do cabeçalho (ofícios e atas)</label>
           <div class="logo-row">
             <div class="logo-preview">
-              <img id="cfgLogoPreview" alt="Logo do ofício">
+              <img id="cfgLogoPreview" alt="Logo do cabeçalho">
               <span id="cfgLogoVazio">Sem logo</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label class="btn btn-secondary" style="cursor:pointer;">
-                Enviar logo (PNG/JPG)
-                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this)">
+                Enviar (PNG/JPG)
+                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this,'cabecalho')">
               </label>
-              <button type="button" class="btn btn-ghost" onclick="removerLogoUi()">Remover logo</button>
+              <button type="button" class="btn btn-ghost" onclick="removerLogoUi('cabecalho')">Remover</button>
             </div>
           </div>
           <span class="hint" id="cfgLogoOrigem"></span>
         </div>
 
-        <h3 class="section-title">Signatários Padrão (opcional)</h3>
+        <h3 class="section-title">Cabeçalho da Ata (identificação da cooperativa)</h3>
+        <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
+          Aparece ao lado do logo, no topo do documento gerado da ata.
+        </p>
+        <div class="field col-12">
+          <label class="label" for="cfg_coop_nome_completo">Nome completo / razão social</label>
+          <input class="input" id="cfg_coop_nome_completo" type="text" placeholder="Cooperativa de Crédito e Investimento com Interação Solidária Cooperar - Cresol Cooperar">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_cnpj">CNPJ</label>
+          <input class="input" id="cfg_coop_cnpj" type="text" placeholder="05.983.995/0001-71">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_nire">NIRE</label>
+          <input class="input" id="cfg_coop_nire" type="text" placeholder="43400089012">
+        </div>
+        <div class="field col-8">
+          <label class="label" for="cfg_coop_endereco">Endereço</label>
+          <input class="input" id="cfg_coop_endereco" type="text" placeholder="Avenida Getúlio Vargas, 380, Humaitá, RS, CEP 98.670-000">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="cfg_coop_telefone">Telefone</label>
+          <input class="input" id="cfg_coop_telefone" type="text" placeholder="55 2013-1441">
+        </div>
+
+        <h3 class="section-title">Signatários Padrão de Ofício (opcional)</h3>
         <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
           Preenchidos automaticamente ao abrir um novo ofício. Podem ser alterados por ofício.
         </p>
