@@ -67,6 +67,10 @@ src/
     ├── TabArquivo.html    # Aba Arquivo Histórico (tabela)
     ├── TabConfig.html     # Aba Configurações
     └── Script.html        # Lógica do cliente (google.script.run)
+
+dist/                      # Versão UNIFICADA (gerada de src/) p/ instalação manual
+├── Codigo.gs              # Todo o código do servidor em 1 arquivo
+└── Index.html             # Toda a interface (CSS+HTML+JS) em 1 arquivo
 ```
 
 ---
@@ -91,18 +95,30 @@ clasp push        # envia todos os arquivos de ./src
 clasp open        # abre o editor no navegador
 ```
 
-### Opção B — manual (copiar e colar no editor)
+### Opção B — manual simplificada (apenas 2 arquivos — recomendada p/ rede restrita)
+
+Para evitar erros de "arquivo faltando" (ex.: `CFG is not defined`), use os arquivos
+**já unificados** da pasta [`dist/`](dist/):
 
 1. Acesse <https://script.google.com> → **Novo projeto**.
-2. Recrie cada arquivo de `src/` no editor:
-   - Arquivos `.gs` → **Arquivo ▸ Novo ▸ Script** (cole o conteúdo).
-   - Arquivos `.html` → **Arquivo ▸ Novo ▸ HTML**. Para os da pasta `ui/`,
-     **use o nome com a barra** (ex.: `ui/Index`, `ui/Estilos`, `ui/Script`).
-     O editor aceita `/` no nome e mostra como uma pasta.
-3. Em **Configurações do projeto**, marque *"Mostrar arquivo de manifesto
-   appsscript.json"* e cole o conteúdo de `src/appsscript.json`.
+2. **Código do servidor:** no arquivo de Script que já vem aberto (`Código.gs`),
+   **apague tudo** e cole **todo** o conteúdo de **`dist/Codigo.gs`**. Salve.
+3. **Interface:** **Arquivo ▸ Novo ▸ HTML**, nomeie exatamente **`ui/Index`**
+   (o editor aceita a `/` e mostra como pasta) e cole **todo** o conteúdo de
+   **`dist/Index.html`**. Salve.
+4. Em **Configurações do projeto (⚙)**, marque *"Mostrar arquivo de manifesto
+   appsscript.json"* e cole o conteúdo de `src/appsscript.json` nele.
 
-### Passos comuns (A e B)
+> Os arquivos de `dist/` são a **junção** dos arquivos de `src/` (gerados
+> automaticamente). Não misture os dois: no modo manual use **somente** os de `dist/`.
+
+### Opção C — manual completa (arquivos separados)
+
+Recrie cada arquivo de `src/` no editor (`.gs` → Script; `.html` → HTML, usando o
+nome com barra para os de `ui/`, ex.: `ui/Index`, `ui/Estilos`, `ui/Script`) e cole
+o manifesto `src/appsscript.json`. Útil se você for editar o código no próprio editor.
+
+### Passos comuns (todas as opções)
 
 4. **Rode `setupSistema()` uma vez**: no editor, selecione a função `setupSistema`
    e clique em **Executar**. Autorize os acessos solicitados. Isso cria a planilha
