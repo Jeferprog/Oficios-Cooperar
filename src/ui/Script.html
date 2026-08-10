@@ -52,6 +52,9 @@ function tratarDeepLink() {
   if (p.page === 'assinatura' && p.numero && p.token) {
     mostrarAba('assinaturas');
     abrirAssinaturaPorToken(p.numero, p.token);
+  } else if (p.page === 'ata' && p.id) {
+    mostrarModulo('atas');
+    editarAta(p.id);
   } else {
     mostrarAba('geracao');
   }
@@ -62,12 +65,14 @@ function tratarDeepLink() {
 // abas. Para adicionar um novo módulo: registre-o aqui, crie o grupo de
 // navegação (nav-<id>) no Index e os painéis de aba correspondentes.
 var MODULOS = {
-  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios' },
-  atas:    { titulo: 'Gestão de Atas',    abaInicial: 'atas-inicio', navId: 'nav-atas' }
+  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios',
+             ctaLabel: 'Novo Ofício', cta: function () { novoOficio(); } },
+  atas:    { titulo: 'Gestão de Atas', abaInicial: 'atas-registro', navId: 'nav-atas',
+             ctaLabel: 'Nova Ata', cta: function () { novaAta(); mostrarAba('atas-registro'); } }
 };
 var TAB_MODULO = {
   geracao: 'oficios', assinaturas: 'oficios', arquivo: 'oficios',
-  'atas-inicio': 'atas'
+  'atas-registro': 'atas', 'atas-repositorio': 'atas'
 };
 var moduloAtual = 'oficios';
 
@@ -82,9 +87,15 @@ function aplicarModuloUI_(m) {
   });
   var titulo = document.getElementById('topbarTitle');
   if (titulo) titulo.textContent = MODULOS[m].titulo;
-  // O CTA "Novo Ofício" pertence ao módulo de ofícios
-  var cta = document.getElementById('btnNovoOficio');
-  if (cta) cta.classList.toggle('hidden', m !== 'oficios');
+  var cta = document.getElementById('btnCta');
+  var lbl = document.getElementById('btnCtaLabel');
+  if (lbl) lbl.textContent = MODULOS[m].ctaLabel || '';
+  if (cta) cta.classList.toggle('hidden', !MODULOS[m].cta);
+}
+
+function ctaModulo() {
+  var m = MODULOS[moduloAtual];
+  if (m && m.cta) m.cta();
 }
 
 function mostrarModulo(m) {
@@ -113,6 +124,8 @@ function mostrarAba(nome) {
   if (nome === 'assinaturas') carregarAssinaturas();
   else if (nome === 'arquivo') carregarArquivo();
   else if (nome === 'config') carregarConfig();
+  else if (nome === 'atas-repositorio') carregarAtas();
+  else if (nome === 'atas-registro') garantirParticipante_();
 }
 
 function novoOficio() {
@@ -520,7 +533,7 @@ function buscaGlobalHandler(v) {
    ABA CONFIGURAÇÕES
    ========================================================================== */
 var CONFIG_KEYS = ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
-  'numero_inicial',
+  'numero_inicial','ata_email_conclusao',
   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'];
 
@@ -530,7 +543,8 @@ function carregarConfig() {
     var el = document.getElementById('cfg_' + k);
     if (el) el.value = (c[k] === undefined || c[k] === null) ? '' : c[k];
   });
-  atualizarLogoPreview();
+  atualizarLogoPreview('cabecalho');
+  atualizarLogoPreview('marcadagua');
 }
 
 function salvarConfig() {
@@ -553,29 +567,37 @@ function salvarConfig() {
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 
-/* ---------- Logo do ofício ---------- */
-function atualizarLogoPreview() {
-  gs('obterLogoDataUrl').then(function (r) {
-    var img = document.getElementById('cfgLogoPreview');
-    var vazio = document.getElementById('cfgLogoVazio');
-    var origem = document.getElementById('cfgLogoOrigem');
+/* ---------- Logos dos documentos (cabeçalho + marca d'água) ---------- */
+var LOGO_SLOTS = {
+  cabecalho: { preview: 'cfgLogoPreview', vazio: 'cfgLogoVazio', origem: 'cfgLogoOrigem',
+    personalizado: 'Logo do cabeçalho em uso (ofícios e atas).',
+    padrao: 'Usando o logo padrão embutido. Envie o arquivo oficial da marca para substituir.',
+    semLogo: 'Nenhum logo — documentos saem sem logo no cabeçalho.' },
+  marcadagua: { preview: 'cfgMarcaPreview', vazio: 'cfgMarcaVazio', origem: 'cfgMarcaOrigem',
+    personalizado: 'Marca d\'água em uso (aparece ao centro da ata).',
+    padrao: '',
+    semLogo: 'Nenhuma marca d\'água configurada.' }
+};
+
+function atualizarLogoPreview(slot) {
+  slot = slot || 'cabecalho';
+  var s = LOGO_SLOTS[slot];
+  gs('obterLogoDataUrl', slot).then(function (r) {
+    var img = document.getElementById(s.preview);
+    var vazio = document.getElementById(s.vazio);
+    var origem = document.getElementById(s.origem);
     if (!img) return;
     if (r && r.ok) {
-      img.src = r.dataUrl;
-      img.style.display = 'block';
-      vazio.style.display = 'none';
-      origem.textContent = (r.origem === 'personalizado')
-        ? 'Logo personalizado em uso (sai no canto direito do cabeçalho).'
-        : 'Usando o logo padrão embutido. Envie o arquivo oficial da marca para substituir.';
+      img.src = r.dataUrl; img.style.display = 'block'; vazio.style.display = 'none';
+      origem.textContent = (r.origem === 'personalizado') ? s.personalizado : s.padrao;
     } else {
-      img.style.display = 'none';
-      vazio.style.display = 'inline';
-      origem.textContent = 'Nenhum logo configurado — o ofício sai sem logo.';
+      img.style.display = 'none'; vazio.style.display = 'inline'; origem.textContent = s.semLogo;
     }
   }).catch(function () {});
 }
 
-function enviarLogo(input) {
+function enviarLogo(input, slot) {
+  slot = slot || 'cabecalho';
   var f = input.files && input.files[0];
   if (!f) return;
   if (!/^image\/(png|jpe?g)$/i.test(f.type)) { toast('Envie uma imagem PNG ou JPG.', 'err'); return; }
@@ -584,26 +606,212 @@ function enviarLogo(input) {
   reader.onload = function () {
     var b64 = String(reader.result).split(',')[1] || '';
     overlay(true, 'Enviando logo...');
-    gs('salvarLogo', { base64: b64, filename: f.name, mimeType: f.type }).then(function (r) {
+    gs('salvarLogo', { base64: b64, filename: f.name, mimeType: f.type, slot: slot }).then(function (r) {
       overlay(false);
       toast(r.mensagem, r.ok ? 'ok' : 'err');
-      if (r.ok) {
-        if (estado.config) estado.config.logo_file_id = 'atualizado';
-        atualizarLogoPreview();
-      }
+      if (r.ok) atualizarLogoPreview(slot);
     }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
   };
   reader.readAsDataURL(f);
   input.value = '';
 }
 
-function removerLogoUi() {
+function removerLogoUi(slot) {
+  slot = slot || 'cabecalho';
   overlay(true, 'Removendo logo...');
-  gs('removerLogo').then(function (r) {
+  gs('removerLogo', slot).then(function (r) {
     overlay(false);
     toast(r.mensagem, r.ok ? 'ok' : 'err');
-    if (estado.config) estado.config.logo_file_id = '';
-    atualizarLogoPreview();
+    atualizarLogoPreview(slot);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   MÓDULO ATAS
+   ========================================================================== */
+var atasCache = [];
+var ataPdfPendente = null;
+
+function participanteRowHtml_(p) {
+  p = p || { nome: '', cargo: '', assinou: false };
+  return '<div class="part-row">' +
+    '<input class="input" placeholder="Nome" value="' + esc(p.nome) + '">' +
+    '<input class="input" placeholder="Cargo" value="' + esc(p.cargo) + '">' +
+    '<label class="part-check"><input type="checkbox" ' + (p.assinou ? 'checked' : '') + '></label>' +
+    '<button type="button" class="icon-btn" title="Remover" onclick="this.closest(\'.part-row\').remove()">' + iconTrash() + '</button>' +
+    '</div>';
+}
+function addParticipante(p) {
+  var c = document.getElementById('listaParticipantes');
+  if (!c) return;
+  var wrap = document.createElement('div');
+  wrap.innerHTML = participanteRowHtml_(p);
+  c.appendChild(wrap.firstChild);
+}
+function garantirParticipante_() {
+  var c = document.getElementById('listaParticipantes');
+  if (c && !c.children.length) addParticipante();
+}
+function coletarParticipantes_() {
+  var out = [];
+  var rows = document.querySelectorAll('#listaParticipantes .part-row');
+  for (var i = 0; i < rows.length; i++) {
+    var ins = rows[i].querySelectorAll('input');
+    var nome = ins[0].value.trim(), cargo = ins[1].value.trim(), assinou = ins[2].checked;
+    if (nome || cargo) out.push({ nome: nome, cargo: cargo, assinou: assinou });
+  }
+  return out;
+}
+
+function lerPdfAta(input) {
+  var f = input.files && input.files[0];
+  if (!f) return;
+  if (f.type && f.type.indexOf('pdf') === -1) { toast('Envie um arquivo PDF.', 'err'); return; }
+  if (f.size > 10 * 1024 * 1024) { toast('PDF muito grande (máximo 10 MB).', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    ataPdfPendente = { base64: String(reader.result).split(',')[1] || '', nome: f.name };
+    var el = document.getElementById('ata_pdf_nome'); if (el) el.textContent = f.name;
+  };
+  reader.readAsDataURL(f);
+}
+
+function novaAta() {
+  ['ata_id','ata_tipo','ata_numero','ata_dataHora','ata_local','ata_pauta','ata_deliberacoes'].forEach(function (id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  var c = document.getElementById('listaParticipantes'); if (c) c.innerHTML = '';
+  addParticipante();
+  ataPdfPendente = null;
+  var nm = document.getElementById('ata_pdf_nome'); if (nm) nm.textContent = '';
+  var t = document.getElementById('ataFormTitulo'); if (t) t.textContent = 'Registrar Ata';
+}
+
+function salvarAtaUi(concluir) {
+  var dados = {
+    id: val('ata_id'),
+    numero: val('ata_numero'),
+    tipoReuniao: val('ata_tipo'),
+    dataHora: val('ata_dataHora'),
+    local: val('ata_local'),
+    pauta: val('ata_pauta'),
+    deliberacoes: val('ata_deliberacoes'),
+    participantes: coletarParticipantes_(),
+    concluir: !!concluir
+  };
+  var faltando = [];
+  if (!dados.numero) faltando.push('Número');
+  if (!dados.tipoReuniao) faltando.push('Tipo de reunião');
+  if (!dados.dataHora) faltando.push('Data e hora');
+  if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
+  if (concluir && !confirm('Concluir esta ata? Será enviada a notificação por e-mail (se configurada).')) return;
+  if (ataPdfPendente) { dados.pdfBase64 = ataPdfPendente.base64; dados.pdfNome = ataPdfPendente.nome; }
+
+  overlay(true, concluir ? 'Concluindo ata...' : 'Salvando...');
+  gs('salvarAta', dados).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Erro ao salvar.', 'err'); return; }
+    toast(r.mensagem, 'ok');
+    novaAta();
+    mostrarAba('atas-repositorio');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function carregarAtas() {
+  var tbody = document.getElementById('tabelaAtas');
+  tbody.innerHTML = '<tr><td colspan="6" class="empty">Carregando...</td></tr>';
+  gs('listarAtas', 'todas').then(function (d) {
+    atasCache = d || [];
+    filtrarAtas();
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty" style="color:var(--error)">Erro: ' + esc(err) + '</td></tr>';
+  });
+}
+
+function filtrarAtas() {
+  var fn = (document.getElementById('filtroAtaNumero').value || '').toLowerCase().trim();
+  var ft = (document.getElementById('filtroAtaTipo').value || '').toLowerCase().trim();
+  var lista = atasCache.filter(function (a) {
+    var okN = !fn || String(a.numero).toLowerCase().indexOf(fn) > -1;
+    var okT = !ft || String(a.tipoReuniao).toLowerCase().indexOf(ft) > -1;
+    return okN && okT;
+  });
+  renderAtas(lista);
+}
+
+function renderAtas(lista) {
+  var tbody = document.getElementById('tabelaAtas');
+  var cont = document.getElementById('atasContador');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Nenhuma ata encontrada.</td></tr>';
+    cont.textContent = '0 registros';
+    return;
+  }
+  tbody.innerHTML = lista.map(function (a) {
+    var pill = (a.status === 'CONCLUIDA')
+      ? '<span class="pill finalizado"><span class="dot"></span>Concluída</span>'
+      : '<span class="pill aguarda"><span class="dot"></span>Em elaboração</span>';
+    var pdfBtn = a.temPdf
+      ? '<button class="icon-btn" title="Baixar PDF" onclick="baixarAtaPdf(\'' + a.id + '\')">' + iconDownload() + '</button>'
+      : '<span style="color:var(--outline);font-size:11px;">sem PDF</span>';
+    return '<tr>' +
+      '<td class="num">' + esc(a.numero || '—') + '</td>' +
+      '<td>' + esc(a.tipoReuniao || '—') + '</td>' +
+      '<td>' + esc(formatarDataHora(a.dataHora)) + '</td>' +
+      '<td class="center mono">' + a.totalAssinaram + '/' + a.totalParticipantes + '</td>' +
+      '<td>' + pill + '</td>' +
+      '<td class="center" style="white-space:nowrap;">' +
+        pdfBtn +
+        '<button class="icon-btn" title="Editar" onclick="editarAta(\'' + a.id + '\')">' + iconEdit() + '</button>' +
+        '<button class="icon-btn" title="Excluir" onclick="excluirAtaUi(\'' + a.id + '\')">' + iconTrash() + '</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  cont.textContent = lista.length + ' de ' + atasCache.length + ' ata(s)';
+}
+
+function baixarAtaPdf(id) {
+  overlay(true, 'Baixando PDF...');
+  gs('baixarPdfAta', id).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function editarAta(id) {
+  overlay(true, 'Abrindo ata...');
+  gs('obterAta', id).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Não encontrada.', 'err'); return; }
+    preencherFormAta_(r.ata);
+    mostrarAba('atas-registro');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function preencherFormAta_(a) {
+  document.getElementById('ata_id').value = a.id || '';
+  document.getElementById('ata_tipo').value = a.tipoReuniao || '';
+  document.getElementById('ata_numero').value = a.numero || '';
+  document.getElementById('ata_dataHora').value = a.dataHora || '';
+  document.getElementById('ata_local').value = a.local || '';
+  document.getElementById('ata_pauta').value = a.pauta || '';
+  document.getElementById('ata_deliberacoes').value = a.deliberacoes || '';
+  var c = document.getElementById('listaParticipantes'); c.innerHTML = '';
+  (a.participantesLista || []).forEach(function (p) { addParticipante(p); });
+  garantirParticipante_();
+  ataPdfPendente = null;
+  document.getElementById('ata_pdf_nome').textContent = a.temPdf ? (a.pdfNome || 'PDF anexado') : '';
+  var t = document.getElementById('ataFormTitulo'); if (t) t.textContent = 'Editar Ata';
+}
+
+function excluirAtaUi(id) {
+  if (!confirm('Excluir esta ata? Esta ação não pode ser desfeita.')) return;
+  overlay(true, 'Excluindo...');
+  gs('excluirAta', id).then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+    carregarAtas();
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 
@@ -624,6 +832,13 @@ function formatarData(iso) {
   var dd = ('0' + d.getDate()).slice(-2);
   var mm = ('0' + (d.getMonth() + 1)).slice(-2);
   return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+function formatarDataHora(v) {
+  if (!v) return '—';
+  var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1] + ' ' + m[4] + ':' + m[5];
+  return esc(v);
 }
 
 function parseMoeda(str) {
@@ -696,4 +911,6 @@ function overlay(mostrar, msg) {
 function iconDownload() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>'; }
 function iconUpload() { return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>'; }
 function iconExternal() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'; }
+function iconEdit() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'; }
+function iconTrash() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>'; }
 </script>

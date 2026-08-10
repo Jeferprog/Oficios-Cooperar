@@ -16,7 +16,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Ordem de concatenação: Config define CFG; LogoPadrao define a constante do logo.
 ORDEM_GS = ['Config.gs', 'LogoPadrao.gs', 'Codigo.gs', 'Setup.gs',
-            'Oficios.gs', 'Documento.gs', 'Assinaturas.gs', 'Email.gs']
+            'Oficios.gs', 'Documento.gs', 'Assinaturas.gs', 'Email.gs', 'Atas.gs']
 
 CABECALHO_GS = """/**
  * ============================================================================

@@ -148,11 +148,15 @@ button{font-family:inherit;cursor:pointer;}
 .col-12{grid-column:span 12;}
 .col-8{grid-column:span 12;}
 .col-6{grid-column:span 12;}
+.col-5{grid-column:span 12;}
 .col-4{grid-column:span 12;}
+.col-3{grid-column:span 12;}
 @media(min-width:768px){
   .col-8{grid-column:span 8;}
   .col-6{grid-column:span 6;}
+  .col-5{grid-column:span 5;}
   .col-4{grid-column:span 4;}
+  .col-3{grid-column:span 3;}
 }
 .field{display:flex;flex-direction:column;gap:6px;}
 .label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
@@ -285,6 +289,19 @@ td.center{text-align:center;}
 .logo-preview img{max-width:100%;max-height:100%;object-fit:contain;display:none;}
 .logo-preview span{font-size:12px;color:var(--on-surface-variant);}
 
+/* ---------- Participantes da ata ---------- */
+.part-head,.part-row{display:grid;grid-template-columns:1fr 1fr 80px 40px;gap:10px;align-items:center;}
+.part-head{padding:0 4px 6px;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--on-surface-variant);}
+.part-head .center{text-align:center;}
+.part-row{margin-bottom:8px;}
+.part-check{display:flex;align-items:center;justify-content:center;}
+.part-check input{width:20px;height:20px;accent-color:var(--primary-2);cursor:pointer;}
+@media(max-width:640px){
+  .part-head{display:none;}
+  .part-row{grid-template-columns:1fr 1fr 44px 36px;gap:6px;}
+}
+
 /* ---------- Footer ---------- */
 .footer{background:var(--surface-container-highest);border-top:1px solid var(--outline-variant);
   padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
@@ -341,9 +358,9 @@ td.center{text-align:center;}
         <button class="mod-btn" data-modulo="atas" onclick="mostrarModulo('atas')">Atas</button>
       </div>
 
-      <button class="cta" id="btnNovoOficio" onclick="novoOficio()">
+      <button class="cta" id="btnCta" onclick="ctaModulo()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        Novo Ofício
+        <span id="btnCtaLabel">Novo Ofício</span>
       </button>
 
       <nav class="nav">
@@ -363,11 +380,15 @@ td.center{text-align:center;}
             Arquivo Histórico
           </button>
         </div>
-        <!-- Módulo: Atas (em preparação) -->
+        <!-- Módulo: Atas -->
         <div class="nav-group hidden" id="nav-atas">
-          <button class="navlink" data-tab="atas-inicio" onclick="mostrarAba('atas-inicio')">
-            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 15h5"/></svg></span>
-            Visão Geral
+          <button class="navlink" data-tab="atas-registro" onclick="mostrarAba('atas-registro')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></span>
+            Registrar Ata
+          </button>
+          <button class="navlink" data-tab="atas-repositorio" onclick="mostrarAba('atas-repositorio')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6l2 2h8v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4z"/></svg></span>
+            Repositório
           </button>
         </div>
       </nav>
@@ -601,43 +622,136 @@ td.center{text-align:center;}
   </div>
 </section>
 
-        <!-- ===================== MÓDULO: Atas (em preparação) ===================== -->
-<section id="aba-atas-inicio" class="tab-panel hidden">
+        <!-- ===================== MÓDULO ATAS: Registrar ===================== -->
+<section id="aba-atas-registro" class="tab-panel hidden">
   <div class="page-head">
-    <h1 class="page-title">Gerenciador de Atas</h1>
-    <p class="page-sub">Módulo reservado — a estrutura da plataforma já está pronta para recebê-lo.</p>
+    <h1 class="page-title" id="ataFormTitulo">Registrar Ata</h1>
+    <p class="page-sub">Cadastre os dados da reunião, os participantes e anexe o PDF final da ata.</p>
   </div>
 
-  <div class="card" style="margin-bottom:24px;">
+  <div class="card">
     <div class="accent"></div>
     <div class="card-body">
-      <h3 style="color:var(--primary-2);font-size:20px;font-weight:600;margin-bottom:8px;">Como este módulo será construído</h3>
-      <p style="color:var(--on-surface-variant);font-size:15px;margin-bottom:16px;">
-        Assim como o módulo de Ofícios, o gerenciador de atas terá suas próprias abas
-        (geração, assinaturas e arquivo), sua própria numeração, seus documentos no Drive
-        e seus registros na planilha — tudo dentro desta aba da plataforma.
-      </p>
-      <div class="help-box">
-        <strong style="color:var(--primary-2);">Para montá-lo, descreva:</strong>
-        <ol>
-          <li><b>Tipos de reunião/ata</b> — ex.: Assembleia, Reunião de Diretoria, Comitê de Crédito...</li>
-          <li><b>Campos da ata</b> — data e hora, local, pauta, deliberações, participantes...</li>
-          <li><b>Numeração</b> — sequência própria por tipo? Reinicia a cada ano?</li>
-          <li><b>Assinaturas</b> — quem assina e quantos são (2 fixos como nos ofícios, ou todos os presentes)?</li>
-          <li><b>Modelo do documento</b> — se houver um modelo padrão (.docx/.pdf), melhor ainda.</li>
-          <li><b>Notificações</b> — quem deve ser avisado por e-mail e em quais momentos.</li>
-        </ol>
+      <form id="formAta" class="form-grid" onsubmit="return false;">
+        <input type="hidden" id="ata_id">
+
+        <h3 class="section-title">Identificação da Reunião</h3>
+
+        <div class="field col-5">
+          <label class="label" for="ata_tipo">Tipo de reunião / ata</label>
+          <input class="input" id="ata_tipo" type="text" list="tiposReuniao" placeholder="Ex: Conselho Fiscal, Assembleia...">
+          <datalist id="tiposReuniao">
+            <option value="Assembleia Geral Ordinária"></option>
+            <option value="Assembleia Geral Extraordinária"></option>
+            <option value="Reunião de Diretoria"></option>
+            <option value="Reunião do Conselho de Administração"></option>
+            <option value="Reunião do Conselho Fiscal"></option>
+            <option value="Comitê de Crédito"></option>
+          </datalist>
+        </div>
+        <div class="field col-3">
+          <label class="label" for="ata_numero">Número (manual)</label>
+          <input class="input" id="ata_numero" type="text" placeholder="Ex: 06/2026">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="ata_dataHora">Data e hora</label>
+          <input class="input" id="ata_dataHora" type="datetime-local">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="ata_local">Local</label>
+          <input class="input" id="ata_local" type="text" placeholder="Ex: Sede da cooperativa — Av. Getúlio Vargas, 380, Humaitá/RS">
+        </div>
+
+        <h3 class="section-title">Conteúdo</h3>
+        <div class="field col-12">
+          <label class="label" for="ata_pauta">Pauta (resumo)</label>
+          <textarea class="textarea" id="ata_pauta" rows="3" placeholder="Resumo dos assuntos tratados..."></textarea>
+        </div>
+        <div class="field col-12">
+          <label class="label" for="ata_deliberacoes">Deliberações (descrição completa)</label>
+          <textarea class="textarea" id="ata_deliberacoes" rows="8" placeholder="Descrição completa das deliberações da reunião..."></textarea>
+        </div>
+
+        <h3 class="section-title">Participantes e Assinaturas</h3>
+        <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
+          Informe nome e cargo de cada participante e marque quem assinou (as assinaturas são físicas).
+        </p>
+        <div class="col-12">
+          <div class="part-head">
+            <span>Nome</span><span>Cargo</span><span class="center">Assinou</span><span></span>
+          </div>
+          <div id="listaParticipantes"></div>
+          <button type="button" class="btn btn-ghost" style="margin-top:12px;" onclick="addParticipante()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Adicionar participante
+          </button>
+        </div>
+
+        <h3 class="section-title">Arquivo da Ata</h3>
+        <div class="field col-12">
+          <label class="label">PDF final da ata (assinado)</label>
+          <label class="dropzone" style="display:block;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+            <div>Clique para selecionar o PDF da ata</div>
+            <div class="fname" id="ata_pdf_nome"></div>
+            <input type="file" accept="application/pdf" style="display:none;" onchange="lerPdfAta(this)">
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="novaAta()">Limpar</button>
+          <button type="button" class="btn btn-secondary" onclick="salvarAtaUi(false)">Salvar rascunho</button>
+          <button type="button" class="btn btn-primary" onclick="salvarAtaUi(true)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            Salvar e concluir
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MÓDULO ATAS: Repositório ===================== -->
+<section id="aba-atas-repositorio" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Repositório de Atas</h1>
+      <p class="page-sub">Atas registradas e concluídas, com download do PDF.</p>
+    </div>
+    <div class="filters">
+      <div class="search-box">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input type="text" id="filtroAtaNumero" placeholder="Buscar por número..." oninput="filtrarAtas()">
+      </div>
+      <div class="search-box">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span>
+        <input type="text" id="filtroAtaTipo" placeholder="Buscar por tipo..." oninput="filtrarAtas()">
       </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="accent" style="background:var(--pending);"></div>
-    <div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-      <span class="pill aguarda"><span class="dot"></span>Aguardando especificação</span>
-      <span style="color:var(--on-surface-variant);font-size:14px;">
-        Enquanto isso, o módulo de Ofícios continua funcionando normalmente na aba ao lado.
-      </span>
+  <div class="card table-card">
+    <div class="accent"></div>
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:110px;">Número</th>
+            <th>Tipo de reunião</th>
+            <th style="width:150px;">Data/Hora</th>
+            <th style="width:130px;text-align:center;">Assinaturas</th>
+            <th style="width:140px;">Status</th>
+            <th style="width:130px;text-align:center;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaAtas">
+          <tr><td colspan="6" class="empty">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span id="atasContador">—</span>
+      <span style="font-size:12px;">Mais recentes primeiro</span>
     </div>
   </div>
 </section>
@@ -672,33 +786,58 @@ td.center{text-align:center;}
           <input class="input" id="cfg_oficio_assunto_prefixo" type="text" placeholder="Abertura de Parâmetro">
         </div>
 
-        <h3 class="section-title">Numeração e Logo do Ofício</h3>
+        <h3 class="section-title">Numeração e Notificações</h3>
 
         <div class="field col-4">
-          <label class="label" for="cfg_numero_inicial">Número inicial da sequência</label>
+          <label class="label" for="cfg_numero_inicial">Número inicial (ofícios)</label>
           <input class="input right" id="cfg_numero_inicial" type="number" min="1" step="1" placeholder="1">
-          <span class="hint">O próximo ofício será sempre o maior número já emitido + 1, nunca abaixo deste valor.</span>
+          <span class="hint">O próximo ofício será sempre o maior número já emitido + 1, nunca abaixo deste valor. (Atas têm numeração manual.)</span>
+        </div>
+        <div class="field col-8">
+          <label class="label" for="cfg_ata_email_conclusao">E-mail para notificação de conclusão de ata</label>
+          <input class="input" id="cfg_ata_email_conclusao" type="email" placeholder="destinatario@cooperativa.coop.br">
+          <span class="hint">Recebe um aviso sempre que uma ata for concluída no repositório.</span>
         </div>
 
-        <div class="field col-8">
-          <label class="label">Logo do cabeçalho (canto direito do ofício)</label>
+        <h3 class="section-title">Logos dos Documentos</h3>
+
+        <div class="field col-6">
+          <label class="label">Logo do cabeçalho (ofícios e atas)</label>
           <div class="logo-row">
             <div class="logo-preview">
-              <img id="cfgLogoPreview" alt="Logo do ofício">
+              <img id="cfgLogoPreview" alt="Logo do cabeçalho">
               <span id="cfgLogoVazio">Sem logo</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label class="btn btn-secondary" style="cursor:pointer;">
-                Enviar logo (PNG/JPG)
-                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this)">
+                Enviar (PNG/JPG)
+                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this,'cabecalho')">
               </label>
-              <button type="button" class="btn btn-ghost" onclick="removerLogoUi()">Remover logo</button>
+              <button type="button" class="btn btn-ghost" onclick="removerLogoUi('cabecalho')">Remover</button>
             </div>
           </div>
           <span class="hint" id="cfgLogoOrigem"></span>
         </div>
 
-        <h3 class="section-title">Signatários Padrão (opcional)</h3>
+        <div class="field col-6">
+          <label class="label">Logo central / marca d'água (ata)</label>
+          <div class="logo-row">
+            <div class="logo-preview">
+              <img id="cfgMarcaPreview" alt="Marca d'água">
+              <span id="cfgMarcaVazio">Sem marca d'água</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                Enviar (PNG/JPG)
+                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this,'marcadagua')">
+              </label>
+              <button type="button" class="btn btn-ghost" onclick="removerLogoUi('marcadagua')">Remover</button>
+            </div>
+          </div>
+          <span class="hint" id="cfgMarcaOrigem"></span>
+        </div>
+
+        <h3 class="section-title">Signatários Padrão de Ofício (opcional)</h3>
         <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
           Preenchidos automaticamente ao abrir um novo ofício. Podem ser alterados por ofício.
         </p>
@@ -827,6 +966,9 @@ function tratarDeepLink() {
   if (p.page === 'assinatura' && p.numero && p.token) {
     mostrarAba('assinaturas');
     abrirAssinaturaPorToken(p.numero, p.token);
+  } else if (p.page === 'ata' && p.id) {
+    mostrarModulo('atas');
+    editarAta(p.id);
   } else {
     mostrarAba('geracao');
   }
@@ -837,12 +979,14 @@ function tratarDeepLink() {
 // abas. Para adicionar um novo módulo: registre-o aqui, crie o grupo de
 // navegação (nav-<id>) no Index e os painéis de aba correspondentes.
 var MODULOS = {
-  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios' },
-  atas:    { titulo: 'Gestão de Atas',    abaInicial: 'atas-inicio', navId: 'nav-atas' }
+  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios',
+             ctaLabel: 'Novo Ofício', cta: function () { novoOficio(); } },
+  atas:    { titulo: 'Gestão de Atas', abaInicial: 'atas-registro', navId: 'nav-atas',
+             ctaLabel: 'Nova Ata', cta: function () { novaAta(); mostrarAba('atas-registro'); } }
 };
 var TAB_MODULO = {
   geracao: 'oficios', assinaturas: 'oficios', arquivo: 'oficios',
-  'atas-inicio': 'atas'
+  'atas-registro': 'atas', 'atas-repositorio': 'atas'
 };
 var moduloAtual = 'oficios';
 
@@ -857,9 +1001,15 @@ function aplicarModuloUI_(m) {
   });
   var titulo = document.getElementById('topbarTitle');
   if (titulo) titulo.textContent = MODULOS[m].titulo;
-  // O CTA "Novo Ofício" pertence ao módulo de ofícios
-  var cta = document.getElementById('btnNovoOficio');
-  if (cta) cta.classList.toggle('hidden', m !== 'oficios');
+  var cta = document.getElementById('btnCta');
+  var lbl = document.getElementById('btnCtaLabel');
+  if (lbl) lbl.textContent = MODULOS[m].ctaLabel || '';
+  if (cta) cta.classList.toggle('hidden', !MODULOS[m].cta);
+}
+
+function ctaModulo() {
+  var m = MODULOS[moduloAtual];
+  if (m && m.cta) m.cta();
 }
 
 function mostrarModulo(m) {
@@ -888,6 +1038,8 @@ function mostrarAba(nome) {
   if (nome === 'assinaturas') carregarAssinaturas();
   else if (nome === 'arquivo') carregarArquivo();
   else if (nome === 'config') carregarConfig();
+  else if (nome === 'atas-repositorio') carregarAtas();
+  else if (nome === 'atas-registro') garantirParticipante_();
 }
 
 function novoOficio() {
@@ -1295,7 +1447,7 @@ function buscaGlobalHandler(v) {
    ABA CONFIGURAÇÕES
    ========================================================================== */
 var CONFIG_KEYS = ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
-  'numero_inicial',
+  'numero_inicial','ata_email_conclusao',
   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'];
 
@@ -1305,7 +1457,8 @@ function carregarConfig() {
     var el = document.getElementById('cfg_' + k);
     if (el) el.value = (c[k] === undefined || c[k] === null) ? '' : c[k];
   });
-  atualizarLogoPreview();
+  atualizarLogoPreview('cabecalho');
+  atualizarLogoPreview('marcadagua');
 }
 
 function salvarConfig() {
@@ -1328,29 +1481,37 @@ function salvarConfig() {
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 
-/* ---------- Logo do ofício ---------- */
-function atualizarLogoPreview() {
-  gs('obterLogoDataUrl').then(function (r) {
-    var img = document.getElementById('cfgLogoPreview');
-    var vazio = document.getElementById('cfgLogoVazio');
-    var origem = document.getElementById('cfgLogoOrigem');
+/* ---------- Logos dos documentos (cabeçalho + marca d'água) ---------- */
+var LOGO_SLOTS = {
+  cabecalho: { preview: 'cfgLogoPreview', vazio: 'cfgLogoVazio', origem: 'cfgLogoOrigem',
+    personalizado: 'Logo do cabeçalho em uso (ofícios e atas).',
+    padrao: 'Usando o logo padrão embutido. Envie o arquivo oficial da marca para substituir.',
+    semLogo: 'Nenhum logo — documentos saem sem logo no cabeçalho.' },
+  marcadagua: { preview: 'cfgMarcaPreview', vazio: 'cfgMarcaVazio', origem: 'cfgMarcaOrigem',
+    personalizado: 'Marca d\'água em uso (aparece ao centro da ata).',
+    padrao: '',
+    semLogo: 'Nenhuma marca d\'água configurada.' }
+};
+
+function atualizarLogoPreview(slot) {
+  slot = slot || 'cabecalho';
+  var s = LOGO_SLOTS[slot];
+  gs('obterLogoDataUrl', slot).then(function (r) {
+    var img = document.getElementById(s.preview);
+    var vazio = document.getElementById(s.vazio);
+    var origem = document.getElementById(s.origem);
     if (!img) return;
     if (r && r.ok) {
-      img.src = r.dataUrl;
-      img.style.display = 'block';
-      vazio.style.display = 'none';
-      origem.textContent = (r.origem === 'personalizado')
-        ? 'Logo personalizado em uso (sai no canto direito do cabeçalho).'
-        : 'Usando o logo padrão embutido. Envie o arquivo oficial da marca para substituir.';
+      img.src = r.dataUrl; img.style.display = 'block'; vazio.style.display = 'none';
+      origem.textContent = (r.origem === 'personalizado') ? s.personalizado : s.padrao;
     } else {
-      img.style.display = 'none';
-      vazio.style.display = 'inline';
-      origem.textContent = 'Nenhum logo configurado — o ofício sai sem logo.';
+      img.style.display = 'none'; vazio.style.display = 'inline'; origem.textContent = s.semLogo;
     }
   }).catch(function () {});
 }
 
-function enviarLogo(input) {
+function enviarLogo(input, slot) {
+  slot = slot || 'cabecalho';
   var f = input.files && input.files[0];
   if (!f) return;
   if (!/^image\/(png|jpe?g)$/i.test(f.type)) { toast('Envie uma imagem PNG ou JPG.', 'err'); return; }
@@ -1359,26 +1520,212 @@ function enviarLogo(input) {
   reader.onload = function () {
     var b64 = String(reader.result).split(',')[1] || '';
     overlay(true, 'Enviando logo...');
-    gs('salvarLogo', { base64: b64, filename: f.name, mimeType: f.type }).then(function (r) {
+    gs('salvarLogo', { base64: b64, filename: f.name, mimeType: f.type, slot: slot }).then(function (r) {
       overlay(false);
       toast(r.mensagem, r.ok ? 'ok' : 'err');
-      if (r.ok) {
-        if (estado.config) estado.config.logo_file_id = 'atualizado';
-        atualizarLogoPreview();
-      }
+      if (r.ok) atualizarLogoPreview(slot);
     }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
   };
   reader.readAsDataURL(f);
   input.value = '';
 }
 
-function removerLogoUi() {
+function removerLogoUi(slot) {
+  slot = slot || 'cabecalho';
   overlay(true, 'Removendo logo...');
-  gs('removerLogo').then(function (r) {
+  gs('removerLogo', slot).then(function (r) {
     overlay(false);
     toast(r.mensagem, r.ok ? 'ok' : 'err');
-    if (estado.config) estado.config.logo_file_id = '';
-    atualizarLogoPreview();
+    atualizarLogoPreview(slot);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   MÓDULO ATAS
+   ========================================================================== */
+var atasCache = [];
+var ataPdfPendente = null;
+
+function participanteRowHtml_(p) {
+  p = p || { nome: '', cargo: '', assinou: false };
+  return '<div class="part-row">' +
+    '<input class="input" placeholder="Nome" value="' + esc(p.nome) + '">' +
+    '<input class="input" placeholder="Cargo" value="' + esc(p.cargo) + '">' +
+    '<label class="part-check"><input type="checkbox" ' + (p.assinou ? 'checked' : '') + '></label>' +
+    '<button type="button" class="icon-btn" title="Remover" onclick="this.closest(\'.part-row\').remove()">' + iconTrash() + '</button>' +
+    '</div>';
+}
+function addParticipante(p) {
+  var c = document.getElementById('listaParticipantes');
+  if (!c) return;
+  var wrap = document.createElement('div');
+  wrap.innerHTML = participanteRowHtml_(p);
+  c.appendChild(wrap.firstChild);
+}
+function garantirParticipante_() {
+  var c = document.getElementById('listaParticipantes');
+  if (c && !c.children.length) addParticipante();
+}
+function coletarParticipantes_() {
+  var out = [];
+  var rows = document.querySelectorAll('#listaParticipantes .part-row');
+  for (var i = 0; i < rows.length; i++) {
+    var ins = rows[i].querySelectorAll('input');
+    var nome = ins[0].value.trim(), cargo = ins[1].value.trim(), assinou = ins[2].checked;
+    if (nome || cargo) out.push({ nome: nome, cargo: cargo, assinou: assinou });
+  }
+  return out;
+}
+
+function lerPdfAta(input) {
+  var f = input.files && input.files[0];
+  if (!f) return;
+  if (f.type && f.type.indexOf('pdf') === -1) { toast('Envie um arquivo PDF.', 'err'); return; }
+  if (f.size > 10 * 1024 * 1024) { toast('PDF muito grande (máximo 10 MB).', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    ataPdfPendente = { base64: String(reader.result).split(',')[1] || '', nome: f.name };
+    var el = document.getElementById('ata_pdf_nome'); if (el) el.textContent = f.name;
+  };
+  reader.readAsDataURL(f);
+}
+
+function novaAta() {
+  ['ata_id','ata_tipo','ata_numero','ata_dataHora','ata_local','ata_pauta','ata_deliberacoes'].forEach(function (id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  var c = document.getElementById('listaParticipantes'); if (c) c.innerHTML = '';
+  addParticipante();
+  ataPdfPendente = null;
+  var nm = document.getElementById('ata_pdf_nome'); if (nm) nm.textContent = '';
+  var t = document.getElementById('ataFormTitulo'); if (t) t.textContent = 'Registrar Ata';
+}
+
+function salvarAtaUi(concluir) {
+  var dados = {
+    id: val('ata_id'),
+    numero: val('ata_numero'),
+    tipoReuniao: val('ata_tipo'),
+    dataHora: val('ata_dataHora'),
+    local: val('ata_local'),
+    pauta: val('ata_pauta'),
+    deliberacoes: val('ata_deliberacoes'),
+    participantes: coletarParticipantes_(),
+    concluir: !!concluir
+  };
+  var faltando = [];
+  if (!dados.numero) faltando.push('Número');
+  if (!dados.tipoReuniao) faltando.push('Tipo de reunião');
+  if (!dados.dataHora) faltando.push('Data e hora');
+  if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
+  if (concluir && !confirm('Concluir esta ata? Será enviada a notificação por e-mail (se configurada).')) return;
+  if (ataPdfPendente) { dados.pdfBase64 = ataPdfPendente.base64; dados.pdfNome = ataPdfPendente.nome; }
+
+  overlay(true, concluir ? 'Concluindo ata...' : 'Salvando...');
+  gs('salvarAta', dados).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Erro ao salvar.', 'err'); return; }
+    toast(r.mensagem, 'ok');
+    novaAta();
+    mostrarAba('atas-repositorio');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function carregarAtas() {
+  var tbody = document.getElementById('tabelaAtas');
+  tbody.innerHTML = '<tr><td colspan="6" class="empty">Carregando...</td></tr>';
+  gs('listarAtas', 'todas').then(function (d) {
+    atasCache = d || [];
+    filtrarAtas();
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty" style="color:var(--error)">Erro: ' + esc(err) + '</td></tr>';
+  });
+}
+
+function filtrarAtas() {
+  var fn = (document.getElementById('filtroAtaNumero').value || '').toLowerCase().trim();
+  var ft = (document.getElementById('filtroAtaTipo').value || '').toLowerCase().trim();
+  var lista = atasCache.filter(function (a) {
+    var okN = !fn || String(a.numero).toLowerCase().indexOf(fn) > -1;
+    var okT = !ft || String(a.tipoReuniao).toLowerCase().indexOf(ft) > -1;
+    return okN && okT;
+  });
+  renderAtas(lista);
+}
+
+function renderAtas(lista) {
+  var tbody = document.getElementById('tabelaAtas');
+  var cont = document.getElementById('atasContador');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Nenhuma ata encontrada.</td></tr>';
+    cont.textContent = '0 registros';
+    return;
+  }
+  tbody.innerHTML = lista.map(function (a) {
+    var pill = (a.status === 'CONCLUIDA')
+      ? '<span class="pill finalizado"><span class="dot"></span>Concluída</span>'
+      : '<span class="pill aguarda"><span class="dot"></span>Em elaboração</span>';
+    var pdfBtn = a.temPdf
+      ? '<button class="icon-btn" title="Baixar PDF" onclick="baixarAtaPdf(\'' + a.id + '\')">' + iconDownload() + '</button>'
+      : '<span style="color:var(--outline);font-size:11px;">sem PDF</span>';
+    return '<tr>' +
+      '<td class="num">' + esc(a.numero || '—') + '</td>' +
+      '<td>' + esc(a.tipoReuniao || '—') + '</td>' +
+      '<td>' + esc(formatarDataHora(a.dataHora)) + '</td>' +
+      '<td class="center mono">' + a.totalAssinaram + '/' + a.totalParticipantes + '</td>' +
+      '<td>' + pill + '</td>' +
+      '<td class="center" style="white-space:nowrap;">' +
+        pdfBtn +
+        '<button class="icon-btn" title="Editar" onclick="editarAta(\'' + a.id + '\')">' + iconEdit() + '</button>' +
+        '<button class="icon-btn" title="Excluir" onclick="excluirAtaUi(\'' + a.id + '\')">' + iconTrash() + '</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  cont.textContent = lista.length + ' de ' + atasCache.length + ' ata(s)';
+}
+
+function baixarAtaPdf(id) {
+  overlay(true, 'Baixando PDF...');
+  gs('baixarPdfAta', id).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function editarAta(id) {
+  overlay(true, 'Abrindo ata...');
+  gs('obterAta', id).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Não encontrada.', 'err'); return; }
+    preencherFormAta_(r.ata);
+    mostrarAba('atas-registro');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function preencherFormAta_(a) {
+  document.getElementById('ata_id').value = a.id || '';
+  document.getElementById('ata_tipo').value = a.tipoReuniao || '';
+  document.getElementById('ata_numero').value = a.numero || '';
+  document.getElementById('ata_dataHora').value = a.dataHora || '';
+  document.getElementById('ata_local').value = a.local || '';
+  document.getElementById('ata_pauta').value = a.pauta || '';
+  document.getElementById('ata_deliberacoes').value = a.deliberacoes || '';
+  var c = document.getElementById('listaParticipantes'); c.innerHTML = '';
+  (a.participantesLista || []).forEach(function (p) { addParticipante(p); });
+  garantirParticipante_();
+  ataPdfPendente = null;
+  document.getElementById('ata_pdf_nome').textContent = a.temPdf ? (a.pdfNome || 'PDF anexado') : '';
+  var t = document.getElementById('ataFormTitulo'); if (t) t.textContent = 'Editar Ata';
+}
+
+function excluirAtaUi(id) {
+  if (!confirm('Excluir esta ata? Esta ação não pode ser desfeita.')) return;
+  overlay(true, 'Excluindo...');
+  gs('excluirAta', id).then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+    carregarAtas();
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 
@@ -1399,6 +1746,13 @@ function formatarData(iso) {
   var dd = ('0' + d.getDate()).slice(-2);
   var mm = ('0' + (d.getMonth() + 1)).slice(-2);
   return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+function formatarDataHora(v) {
+  if (!v) return '—';
+  var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1] + ' ' + m[4] + ':' + m[5];
+  return esc(v);
 }
 
 function parseMoeda(str) {
@@ -1471,6 +1825,8 @@ function overlay(mostrar, msg) {
 function iconDownload() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>'; }
 function iconUpload() { return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>'; }
 function iconExternal() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'; }
+function iconEdit() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'; }
+function iconTrash() { return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>'; }
 </script>
 
 </body>

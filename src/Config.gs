@@ -84,7 +84,9 @@ var CFG = {
     sig2_cargo_padrao: 'Representante da Cooperativa',
     gov_assinador_url: 'https://assinador.iti.br/',
     numero_inicial: 1,
-    logo_file_id: ''
+    logo_file_id: '',
+    logo_marca_dagua_file_id: '',
+    ata_email_conclusao: ''
   }
 };
 
@@ -151,15 +153,19 @@ function getUrlWebApp_() {
 }
 
 /* ------------------------------------------------------------------ *
- * Logo do cabeçalho do ofício
- * O logo é armazenado como arquivo no Drive (pasta raiz) e seu ID fica
- * na configuração "logo_file_id". Assim não esbarra no limite de 9KB
- * das Propriedades do Script.
+ * Logos dos documentos (armazenados como arquivos no Drive)
+ * Slots:
+ *   'cabecalho'  -> logo_file_id            (cabeçalho de ofícios e atas)
+ *   'marcadagua' -> logo_marca_dagua_file_id (marca d'água central da ata)
  * ------------------------------------------------------------------ */
 
+function chaveLogo_(slot) {
+  return (slot === 'marcadagua') ? 'logo_marca_dagua_file_id' : 'logo_file_id';
+}
+
 /**
- * Salva (ou substitui) o logo enviado pelo usuário.
- * @param {Object} payload { base64, filename, mimeType }
+ * Salva (ou substitui) um logo enviado pelo usuário.
+ * @param {Object} payload { base64, filename, mimeType, slot }
  */
 function salvarLogo(payload) {
   payload = payload || {};
@@ -167,64 +173,74 @@ function salvarLogo(payload) {
   var mime = payload.mimeType || 'image/png';
   if (mime.indexOf('image/') !== 0) return { ok: false, mensagem: 'Envie um arquivo de imagem (PNG ou JPG).' };
 
+  var slot = payload.slot || 'cabecalho';
+  var chave = chaveLogo_(slot);
   var props = PropertiesService.getScriptProperties();
   var pastaRaiz = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_RAIZ));
 
-  // remove logo anterior, se houver
   var cfg = getConfiguracoes();
-  if (cfg.logo_file_id) {
-    try { DriveApp.getFileById(cfg.logo_file_id).setTrashed(true); } catch (e) {}
+  if (cfg[chave]) {
+    try { DriveApp.getFileById(cfg[chave]).setTrashed(true); } catch (e) {}
   }
 
   var bytes = Utilities.base64Decode(payload.base64);
   var ext = (mime.indexOf('png') > -1) ? 'png' : 'jpg';
-  var blob = Utilities.newBlob(bytes, mime, 'logo-oficio.' + ext);
+  var blob = Utilities.newBlob(bytes, mime, 'logo-' + slot + '.' + ext);
   var arquivo = pastaRaiz.createFile(blob);
-  salvarConfiguracoes({ logo_file_id: arquivo.getId() });
+  var atualiza = {}; atualiza[chave] = arquivo.getId();
+  salvarConfiguracoes(atualiza);
   return { ok: true, mensagem: 'Logo atualizado.', dataUrl: 'data:' + mime + ';base64,' + payload.base64 };
 }
 
 /**
- * Remove o logo configurado (volta a usar o logo padrão embutido, se houver).
+ * Remove o logo do slot informado.
  */
-function removerLogo() {
+function removerLogo(slot) {
+  var chave = chaveLogo_(slot || 'cabecalho');
   var cfg = getConfiguracoes();
-  if (cfg.logo_file_id) {
-    try { DriveApp.getFileById(cfg.logo_file_id).setTrashed(true); } catch (e) {}
+  if (cfg[chave]) {
+    try { DriveApp.getFileById(cfg[chave]).setTrashed(true); } catch (e) {}
   }
-  salvarConfiguracoes({ logo_file_id: '' });
+  var atualiza = {}; atualiza[chave] = '';
+  salvarConfiguracoes(atualiza);
   return { ok: true, mensagem: 'Logo removido.' };
 }
 
 /**
- * Retorna o logo atual como data URL, para pré-visualização na interface.
+ * Retorna o logo do slot como data URL, para pré-visualização na interface.
  */
-function obterLogoDataUrl() {
+function obterLogoDataUrl(slot) {
+  slot = slot || 'cabecalho';
+  var chave = chaveLogo_(slot);
   var cfg = getConfiguracoes();
   try {
-    if (cfg.logo_file_id) {
-      var blob = DriveApp.getFileById(cfg.logo_file_id).getBlob();
+    if (cfg[chave]) {
+      var blob = DriveApp.getFileById(cfg[chave]).getBlob();
       return { ok: true, dataUrl: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()), origem: 'personalizado' };
     }
   } catch (e) {}
-  if (typeof LOGO_PADRAO_BASE64 !== 'undefined' && LOGO_PADRAO_BASE64) {
+  // Apenas o cabeçalho possui logo padrão embutido.
+  if (slot === 'cabecalho' && typeof LOGO_PADRAO_BASE64 !== 'undefined' && LOGO_PADRAO_BASE64) {
     return { ok: true, dataUrl: 'data:image/png;base64,' + LOGO_PADRAO_BASE64, origem: 'padrao' };
   }
   return { ok: false };
 }
 
 /**
- * Blob do logo para inserir no documento (arquivo do usuário ou padrão embutido).
+ * Blob do logo do slot para inserir no documento (arquivo do usuário ou,
+ * no cabeçalho, o padrão embutido).
  * @return {Blob|null}
  */
-function obterLogoBlob_(cfg) {
+function obterLogoBlob_(cfg, slot) {
   cfg = cfg || getConfiguracoes();
+  slot = slot || 'cabecalho';
+  var chave = chaveLogo_(slot);
   try {
-    if (cfg.logo_file_id) {
-      return DriveApp.getFileById(cfg.logo_file_id).getBlob();
+    if (cfg[chave]) {
+      return DriveApp.getFileById(cfg[chave]).getBlob();
     }
   } catch (e) {}
-  if (typeof LOGO_PADRAO_BASE64 !== 'undefined' && LOGO_PADRAO_BASE64) {
+  if (slot === 'cabecalho' && typeof LOGO_PADRAO_BASE64 !== 'undefined' && LOGO_PADRAO_BASE64) {
     try {
       return Utilities.newBlob(Utilities.base64Decode(LOGO_PADRAO_BASE64), 'image/png', 'logo.png');
     } catch (e) {}
