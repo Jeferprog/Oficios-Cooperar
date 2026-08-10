@@ -41,6 +41,8 @@ document.addEventListener('DOMContentLoaded', function () {
 function aplicarEstadoInicial() {
   document.getElementById('infoUsuario').textContent = estado.usuario || '—';
   document.getElementById('infoUrl').textContent = estado.urlWebApp || '—';
+  var bs = document.getElementById('brandSub');
+  if (bs && estado.config && estado.config.coop_nome) bs.textContent = estado.config.coop_nome;
   atualizarBadges(estado.contadores || {});
   aplicarSignatariosPadrao();
 }
@@ -55,8 +57,48 @@ function tratarDeepLink() {
   }
 }
 
+/* ---------- Módulos da plataforma ---------- */
+// Cada módulo é um "sistema" completo dentro da plataforma, com suas próprias
+// abas. Para adicionar um novo módulo: registre-o aqui, crie o grupo de
+// navegação (nav-<id>) no Index e os painéis de aba correspondentes.
+var MODULOS = {
+  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios' },
+  atas:    { titulo: 'Gestão de Atas',    abaInicial: 'atas-inicio', navId: 'nav-atas' }
+};
+var TAB_MODULO = {
+  geracao: 'oficios', assinaturas: 'oficios', arquivo: 'oficios',
+  'atas-inicio': 'atas'
+};
+var moduloAtual = 'oficios';
+
+function aplicarModuloUI_(m) {
+  if (!MODULOS[m]) return;
+  moduloAtual = m;
+  Object.keys(MODULOS).forEach(function (k) {
+    var nav = document.getElementById(MODULOS[k].navId);
+    if (nav) nav.classList.toggle('hidden', k !== m);
+    var btn = document.querySelector('.mod-btn[data-modulo="' + k + '"]');
+    if (btn) btn.classList.toggle('active', k === m);
+  });
+  var titulo = document.getElementById('topbarTitle');
+  if (titulo) titulo.textContent = MODULOS[m].titulo;
+  // O CTA "Novo Ofício" pertence ao módulo de ofícios
+  var cta = document.getElementById('btnNovoOficio');
+  if (cta) cta.classList.toggle('hidden', m !== 'oficios');
+}
+
+function mostrarModulo(m) {
+  if (!MODULOS[m]) return;
+  aplicarModuloUI_(m);
+  mostrarAba(MODULOS[m].abaInicial);
+}
+
 /* ---------- Navegação entre abas ---------- */
 function mostrarAba(nome) {
+  // Se a aba pertence a outro módulo, ativa o módulo dela primeiro
+  var mod = TAB_MODULO[nome];
+  if (mod && mod !== moduloAtual) aplicarModuloUI_(mod);
+
   var paineis = document.querySelectorAll('.tab-panel');
   for (var i = 0; i < paineis.length; i++) paineis[i].classList.add('hidden');
   var alvo = document.getElementById('aba-' + nome);

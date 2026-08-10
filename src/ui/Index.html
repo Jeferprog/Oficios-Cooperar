@@ -16,30 +16,46 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10l8-5 8 5v11M9 21v-6h6v6"/></svg>
         </div>
         <div style="overflow:hidden">
-          <div class="brand-title">Portal de Ofícios</div>
-          <div class="brand-sub">Cooperativa de Crédito</div>
+          <div class="brand-title">Portal Cooperar</div>
+          <div class="brand-sub" id="brandSub">Cooperativa de Crédito</div>
         </div>
       </div>
 
-      <button class="cta" onclick="novoOficio()">
+      <!-- Seletor de módulos da plataforma -->
+      <div class="mod-switch" role="tablist" aria-label="Módulos">
+        <button class="mod-btn active" data-modulo="oficios" onclick="mostrarModulo('oficios')">Ofícios</button>
+        <button class="mod-btn" data-modulo="atas" onclick="mostrarModulo('atas')">Atas</button>
+      </div>
+
+      <button class="cta" id="btnNovoOficio" onclick="novoOficio()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         Novo Ofício
       </button>
 
       <nav class="nav">
-        <button class="navlink active" data-tab="geracao" onclick="mostrarAba('geracao')">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
-          Geração
-        </button>
-        <button class="navlink" data-tab="assinaturas" onclick="mostrarAba('assinaturas')">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
-          Assinaturas
-          <span class="count hidden" id="badgePendentes">0</span>
-        </button>
-        <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
-          Arquivo Histórico
-        </button>
+        <!-- Módulo: Ofícios -->
+        <div class="nav-group" id="nav-oficios">
+          <button class="navlink active" data-tab="geracao" onclick="mostrarAba('geracao')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
+            Geração
+          </button>
+          <button class="navlink" data-tab="assinaturas" onclick="mostrarAba('assinaturas')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
+            Assinaturas
+            <span class="count hidden" id="badgePendentes">0</span>
+          </button>
+          <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
+            Arquivo Histórico
+          </button>
+        </div>
+        <!-- Módulo: Atas (em preparação) -->
+        <div class="nav-group hidden" id="nav-atas">
+          <button class="navlink" data-tab="atas-inicio" onclick="mostrarAba('atas-inicio')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 15h5"/></svg></span>
+            Visão Geral
+          </button>
+        </div>
       </nav>
 
       <div class="sidebar-foot">
@@ -62,7 +78,7 @@
           <button class="icon-btn hamburger" onclick="abrirMenu()" aria-label="Menu">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
           </button>
-          <div class="topbar-title">Gestão de Ofícios</div>
+          <div class="topbar-title" id="topbarTitle">Gestão de Ofícios</div>
         </div>
         <div class="topbar-actions">
           <div class="search">
@@ -82,6 +98,7 @@
         <?!= include('ui/TabGeracao'); ?>
         <?!= include('ui/TabAssinaturas'); ?>
         <?!= include('ui/TabArquivo'); ?>
+        <?!= include('ui/TabAtas'); ?>
         <?!= include('ui/TabConfig'); ?>
       </main>
 

@@ -102,6 +102,15 @@ button{font-family:inherit;cursor:pointer;}
 .sidebar-foot{margin-top:auto;border-top:1px solid var(--outline-variant);padding-top:8px;
   display:flex;flex-direction:column;gap:4px;}
 
+/* ---------- Seletor de módulos ---------- */
+.mod-switch{display:flex;background:var(--surface-container);border-radius:999px;padding:4px;gap:4px;margin-bottom:16px;}
+.mod-btn{flex:1;border:none;background:transparent;border-radius:999px;padding:7px 10px;cursor:pointer;
+  font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--on-surface-variant);transition:background .15s,color .15s;}
+.mod-btn:hover{color:var(--primary-2);}
+.mod-btn.active{background:var(--primary);color:#fff;box-shadow:var(--shadow-sm);}
+.nav-group{display:flex;flex-direction:column;gap:4px;}
+
 /* ---------- Topbar ---------- */
 .topbar{height:64px;background:var(--surface);border-bottom:1px solid var(--outline-variant);
   display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;flex-shrink:0;}
@@ -321,30 +330,46 @@ td.center{text-align:center;}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10l8-5 8 5v11M9 21v-6h6v6"/></svg>
         </div>
         <div style="overflow:hidden">
-          <div class="brand-title">Portal de Ofícios</div>
-          <div class="brand-sub">Cooperativa de Crédito</div>
+          <div class="brand-title">Portal Cooperar</div>
+          <div class="brand-sub" id="brandSub">Cooperativa de Crédito</div>
         </div>
       </div>
 
-      <button class="cta" onclick="novoOficio()">
+      <!-- Seletor de módulos da plataforma -->
+      <div class="mod-switch" role="tablist" aria-label="Módulos">
+        <button class="mod-btn active" data-modulo="oficios" onclick="mostrarModulo('oficios')">Ofícios</button>
+        <button class="mod-btn" data-modulo="atas" onclick="mostrarModulo('atas')">Atas</button>
+      </div>
+
+      <button class="cta" id="btnNovoOficio" onclick="novoOficio()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         Novo Ofício
       </button>
 
       <nav class="nav">
-        <button class="navlink active" data-tab="geracao" onclick="mostrarAba('geracao')">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
-          Geração
-        </button>
-        <button class="navlink" data-tab="assinaturas" onclick="mostrarAba('assinaturas')">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
-          Assinaturas
-          <span class="count hidden" id="badgePendentes">0</span>
-        </button>
-        <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
-          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
-          Arquivo Histórico
-        </button>
+        <!-- Módulo: Ofícios -->
+        <div class="nav-group" id="nav-oficios">
+          <button class="navlink active" data-tab="geracao" onclick="mostrarAba('geracao')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
+            Geração
+          </button>
+          <button class="navlink" data-tab="assinaturas" onclick="mostrarAba('assinaturas')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
+            Assinaturas
+            <span class="count hidden" id="badgePendentes">0</span>
+          </button>
+          <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
+            Arquivo Histórico
+          </button>
+        </div>
+        <!-- Módulo: Atas (em preparação) -->
+        <div class="nav-group hidden" id="nav-atas">
+          <button class="navlink" data-tab="atas-inicio" onclick="mostrarAba('atas-inicio')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 15h5"/></svg></span>
+            Visão Geral
+          </button>
+        </div>
       </nav>
 
       <div class="sidebar-foot">
@@ -367,7 +392,7 @@ td.center{text-align:center;}
           <button class="icon-btn hamburger" onclick="abrirMenu()" aria-label="Menu">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
           </button>
-          <div class="topbar-title">Gestão de Ofícios</div>
+          <div class="topbar-title" id="topbarTitle">Gestão de Ofícios</div>
         </div>
         <div class="topbar-actions">
           <div class="search">
@@ -576,6 +601,47 @@ td.center{text-align:center;}
   </div>
 </section>
 
+        <!-- ===================== MÓDULO: Atas (em preparação) ===================== -->
+<section id="aba-atas-inicio" class="tab-panel hidden">
+  <div class="page-head">
+    <h1 class="page-title">Gerenciador de Atas</h1>
+    <p class="page-sub">Módulo reservado — a estrutura da plataforma já está pronta para recebê-lo.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="accent"></div>
+    <div class="card-body">
+      <h3 style="color:var(--primary-2);font-size:20px;font-weight:600;margin-bottom:8px;">Como este módulo será construído</h3>
+      <p style="color:var(--on-surface-variant);font-size:15px;margin-bottom:16px;">
+        Assim como o módulo de Ofícios, o gerenciador de atas terá suas próprias abas
+        (geração, assinaturas e arquivo), sua própria numeração, seus documentos no Drive
+        e seus registros na planilha — tudo dentro desta aba da plataforma.
+      </p>
+      <div class="help-box">
+        <strong style="color:var(--primary-2);">Para montá-lo, descreva:</strong>
+        <ol>
+          <li><b>Tipos de reunião/ata</b> — ex.: Assembleia, Reunião de Diretoria, Comitê de Crédito...</li>
+          <li><b>Campos da ata</b> — data e hora, local, pauta, deliberações, participantes...</li>
+          <li><b>Numeração</b> — sequência própria por tipo? Reinicia a cada ano?</li>
+          <li><b>Assinaturas</b> — quem assina e quantos são (2 fixos como nos ofícios, ou todos os presentes)?</li>
+          <li><b>Modelo do documento</b> — se houver um modelo padrão (.docx/.pdf), melhor ainda.</li>
+          <li><b>Notificações</b> — quem deve ser avisado por e-mail e em quais momentos.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent" style="background:var(--pending);"></div>
+    <div class="card-body" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <span class="pill aguarda"><span class="dot"></span>Aguardando especificação</span>
+      <span style="color:var(--on-surface-variant);font-size:14px;">
+        Enquanto isso, o módulo de Ofícios continua funcionando normalmente na aba ao lado.
+      </span>
+    </div>
+  </div>
+</section>
+
         <!-- ===================== ABA: Configurações ===================== -->
 <section id="aba-config" class="tab-panel hidden">
   <div class="page-head">
@@ -750,6 +816,8 @@ document.addEventListener('DOMContentLoaded', function () {
 function aplicarEstadoInicial() {
   document.getElementById('infoUsuario').textContent = estado.usuario || '—';
   document.getElementById('infoUrl').textContent = estado.urlWebApp || '—';
+  var bs = document.getElementById('brandSub');
+  if (bs && estado.config && estado.config.coop_nome) bs.textContent = estado.config.coop_nome;
   atualizarBadges(estado.contadores || {});
   aplicarSignatariosPadrao();
 }
@@ -764,8 +832,48 @@ function tratarDeepLink() {
   }
 }
 
+/* ---------- Módulos da plataforma ---------- */
+// Cada módulo é um "sistema" completo dentro da plataforma, com suas próprias
+// abas. Para adicionar um novo módulo: registre-o aqui, crie o grupo de
+// navegação (nav-<id>) no Index e os painéis de aba correspondentes.
+var MODULOS = {
+  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios' },
+  atas:    { titulo: 'Gestão de Atas',    abaInicial: 'atas-inicio', navId: 'nav-atas' }
+};
+var TAB_MODULO = {
+  geracao: 'oficios', assinaturas: 'oficios', arquivo: 'oficios',
+  'atas-inicio': 'atas'
+};
+var moduloAtual = 'oficios';
+
+function aplicarModuloUI_(m) {
+  if (!MODULOS[m]) return;
+  moduloAtual = m;
+  Object.keys(MODULOS).forEach(function (k) {
+    var nav = document.getElementById(MODULOS[k].navId);
+    if (nav) nav.classList.toggle('hidden', k !== m);
+    var btn = document.querySelector('.mod-btn[data-modulo="' + k + '"]');
+    if (btn) btn.classList.toggle('active', k === m);
+  });
+  var titulo = document.getElementById('topbarTitle');
+  if (titulo) titulo.textContent = MODULOS[m].titulo;
+  // O CTA "Novo Ofício" pertence ao módulo de ofícios
+  var cta = document.getElementById('btnNovoOficio');
+  if (cta) cta.classList.toggle('hidden', m !== 'oficios');
+}
+
+function mostrarModulo(m) {
+  if (!MODULOS[m]) return;
+  aplicarModuloUI_(m);
+  mostrarAba(MODULOS[m].abaInicial);
+}
+
 /* ---------- Navegação entre abas ---------- */
 function mostrarAba(nome) {
+  // Se a aba pertence a outro módulo, ativa o módulo dela primeiro
+  var mod = TAB_MODULO[nome];
+  if (mod && mod !== moduloAtual) aplicarModuloUI_(mod);
+
   var paineis = document.querySelectorAll('.tab-panel');
   for (var i = 0; i < paineis.length; i++) paineis[i].classList.add('hidden');
   var alvo = document.getElementById('aba-' + nome);
