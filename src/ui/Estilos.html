@@ -88,6 +88,15 @@ button{font-family:inherit;cursor:pointer;}
 .sidebar-foot{margin-top:auto;border-top:1px solid var(--outline-variant);padding-top:8px;
   display:flex;flex-direction:column;gap:4px;}
 
+/* ---------- Seletor de módulos ---------- */
+.mod-switch{display:flex;background:var(--surface-container);border-radius:999px;padding:4px;gap:4px;margin-bottom:16px;}
+.mod-btn{flex:1;border:none;background:transparent;border-radius:999px;padding:7px 10px;cursor:pointer;
+  font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--on-surface-variant);transition:background .15s,color .15s;}
+.mod-btn:hover{color:var(--primary-2);}
+.mod-btn.active{background:var(--primary);color:#fff;box-shadow:var(--shadow-sm);}
+.nav-group{display:flex;flex-direction:column;gap:4px;}
+
 /* ---------- Topbar ---------- */
 .topbar{height:64px;background:var(--surface);border-bottom:1px solid var(--outline-variant);
   display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;flex-shrink:0;}
