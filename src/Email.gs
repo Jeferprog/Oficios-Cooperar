@@ -93,8 +93,8 @@ function tabelaResumoEmail_(reg) {
   return '<table style="border-collapse:collapse;width:100%;margin:16px 0;">' +
     linha('Modalidade', reg.modalidade) +
     linha('Associado', reg.associado) +
-    linha('CPF/CNPJ', reg.cpfCnpj) +
-    linha('Valor da Operação', formatarMoeda_(reg.valorOperacao)) +
+    linha('CPF/CNPJ', textoOuNaoDefinido_(reg.cpfCnpj)) +
+    linha('Valor da Operação', moedaOuNaoDefinido_(reg.valorOperacao)) +
     linha('Taxa Negociada', formatarTaxa_(reg.taxaNegociada)) +
     '</table>';
 }

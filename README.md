@@ -143,17 +143,29 @@ o manifesto `src/appsscript.json`. Útil se você for editar o código no própr
 Abra o Web App → aba **Configurações** e preencha:
 
 - **Nome da Cooperativa**, **Cidade/UF**, **Destinatário padrão**, **Prefixo do assunto**.
+- **Número inicial da sequência** — o próximo ofício será sempre o maior número já
+  emitido + 1, nunca abaixo deste valor (ex.: defina 100 para começar no ofício 100).
+- **Logo do cabeçalho** — envie o PNG/JPG oficial da marca (sai no **canto direito**
+  do cabeçalho do ofício). Enquanto nenhum arquivo for enviado, é usado um logo
+  padrão embutido (aproximação da marca Cresol Sicoper, em `src/LogoPadrao.gs`).
 - (Opcional) **Signatários padrão** — pré-preenchem o formulário de novos ofícios.
 
 Esses dados também podem ser editados diretamente na aba **Configuracoes** da planilha.
+
+> **Campos opcionais no ofício:** CPF/CNPJ e Valor da Operação podem ficar em
+> branco/zerados — nesse caso o documento exibe **"Não definido"**.
 
 ---
 
 ## 5. Personalizar o modelo do ofício
 
 O layout/texto do documento fica em **`src/Documento.gs`**, função `gerarDocumento_()`.
-Lá é montado o Google Doc (cabeçalho, tabela de dados, parecer, blocos de assinatura)
-e exportado o PDF. Ajuste livremente para bater com o padrão oficial da cooperativa.
+Lá é montado o Google Doc (cabeçalho com logo à direita, tabela de dados, parecer,
+assinaturas lado a lado) e exportado o PDF. Página A4 com margens reduzidas para o
+ofício caber em **uma folha**. Ajuste livremente para bater com o padrão oficial.
+
+> Após alterar arquivos de `src/`, rode `python3 tools/build_dist.py` para
+> regenerar os bundles de instalação manual em `dist/`.
 
 > Se você tiver o **arquivo-modelo (.docx/.pdf)** do ofício, envie-o: dá para reproduzir
 > exatamente o mesmo layout (margens, cabeçalho, brasão, campos e disposição).

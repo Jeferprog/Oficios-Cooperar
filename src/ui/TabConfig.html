@@ -28,6 +28,32 @@
           <input class="input" id="cfg_oficio_assunto_prefixo" type="text" placeholder="Abertura de Parâmetro">
         </div>
 
+        <h3 class="section-title">Numeração e Logo do Ofício</h3>
+
+        <div class="field col-4">
+          <label class="label" for="cfg_numero_inicial">Número inicial da sequência</label>
+          <input class="input right" id="cfg_numero_inicial" type="number" min="1" step="1" placeholder="1">
+          <span class="hint">O próximo ofício será sempre o maior número já emitido + 1, nunca abaixo deste valor.</span>
+        </div>
+
+        <div class="field col-8">
+          <label class="label">Logo do cabeçalho (canto direito do ofício)</label>
+          <div class="logo-row">
+            <div class="logo-preview">
+              <img id="cfgLogoPreview" alt="Logo do ofício">
+              <span id="cfgLogoVazio">Sem logo</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                Enviar logo (PNG/JPG)
+                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this)">
+              </label>
+              <button type="button" class="btn btn-ghost" onclick="removerLogoUi()">Remover logo</button>
+            </div>
+          </div>
+          <span class="hint" id="cfgLogoOrigem"></span>
+        </div>
+
         <h3 class="section-title">Signatários Padrão (opcional)</h3>
         <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
           Preenchidos automaticamente ao abrir um novo ofício. Podem ser alterados por ofício.
