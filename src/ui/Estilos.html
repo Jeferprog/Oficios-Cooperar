@@ -255,6 +255,12 @@ td.center{text-align:center;}
 /* ---------- Config ---------- */
 .cfg-grid{display:grid;grid-template-columns:1fr;gap:20px;}
 @media(min-width:768px){.cfg-grid{grid-template-columns:1fr 1fr;}}
+.hint{font-size:12px;color:var(--on-surface-variant);font-weight:400;letter-spacing:0;text-transform:none;}
+.logo-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.logo-preview{width:210px;height:66px;border:1px dashed var(--outline-variant);border-radius:var(--radius-lg);
+  display:flex;align-items:center;justify-content:center;background:var(--surface-low);overflow:hidden;padding:6px;}
+.logo-preview img{max-width:100%;max-height:100%;object-fit:contain;display:none;}
+.logo-preview span{font-size:12px;color:var(--on-surface-variant);}
 
 /* ---------- Footer ---------- */
 .footer{background:var(--surface-container-highest);border-top:1px solid var(--outline-variant);

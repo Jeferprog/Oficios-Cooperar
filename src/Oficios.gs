@@ -28,7 +28,7 @@ function objetoParaLinha_(obj) {
 function decorarOficio_(obj) {
   obj.numeroFormatado = formatarNumero_(obj.numero, obj.ano);
   obj.statusLabel = CFG.STATUS_LABEL[obj.status] || obj.status;
-  obj.valorFormatado = formatarMoeda_(obj.valorOperacao);
+  obj.valorFormatado = moedaOuNaoDefinido_(obj.valorOperacao);
   return obj;
 }
 
@@ -56,21 +56,39 @@ function formatarNumeroBR_(n, casas) {
   return (neg ? '-' : '') + inteiro + (casas > 0 ? ',' + frac : '');
 }
 
+/**
+ * "R$ x,xx" ou "Não definido" quando zerado/vazio (exigência do ofício).
+ */
+function moedaOuNaoDefinido_(v) {
+  var n = Number(v) || 0;
+  return n > 0 ? formatarMoeda_(n) : 'Não definido';
+}
+
+function textoOuNaoDefinido_(s) {
+  s = String(s === null || s === undefined ? '' : s).trim();
+  return s || 'Não definido';
+}
+
 /* ------------------------------------------------------------------ *
  * Numeração sequencial (protegida por Lock para evitar duplicidade)
  * ------------------------------------------------------------------ */
 
 function proximoNumero_() {
+  var inicial = parseInt(getConfiguracoes().numero_inicial, 10);
+  if (isNaN(inicial) || inicial < 1) inicial = 1;
+
   var aba = getAbaOficios_();
   var ultimaLinha = aba.getLastRow();
-  if (ultimaLinha < 2) return 1;
+  if (ultimaLinha < 2) return inicial;
+
   var numeros = aba.getRange(2, 1, ultimaLinha - 1, 1).getValues();
   var max = 0;
   for (var i = 0; i < numeros.length; i++) {
     var n = Number(numeros[i][0]) || 0;
     if (n > max) max = n;
   }
-  return max + 1;
+  // continua a sequência, mas nunca abaixo do número inicial configurado
+  return Math.max(max + 1, inicial);
 }
 
 /* ------------------------------------------------------------------ *
@@ -177,8 +195,7 @@ function validarDadosOficio_(d) {
   d = d || {};
   if (!d.modalidade) erros.push('Modalidade é obrigatória.');
   if (!d.associado) erros.push('Associado é obrigatório.');
-  if (!d.cpfCnpj) erros.push('CPF/CNPJ é obrigatório.');
-  if (!paraNumero_(d.valorOperacao)) erros.push('Valor da operação inválido.');
+  // CPF/CNPJ e Valor são opcionais: quando vazios/zerados, o ofício exibe "Não definido".
   if (!d.sig1Nome || !d.sig1Email) erros.push('1º signatário (nome e e-mail) é obrigatório.');
   if (!d.sig2Nome || !d.sig2Email) erros.push('2º signatário (nome e e-mail) é obrigatório.');
   if (d.sig1Email && !ehEmailValido_(d.sig1Email)) erros.push('E-mail do 1º signatário inválido.');

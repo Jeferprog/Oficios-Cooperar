@@ -156,8 +156,7 @@ function gerarOficio() {
   var faltando = [];
   if (!dados.modalidade) faltando.push('Modalidade');
   if (!dados.associado) faltando.push('Associado');
-  if (!dados.cpfCnpj) faltando.push('CPF/CNPJ');
-  if (!dados.valorOperacao) faltando.push('Valor da Operação');
+  // CPF/CNPJ e Valor são opcionais: em branco, o ofício sai com "Não definido"
   if (!dados.sig1Nome || !dados.sig1Email) faltando.push('1º Signatário (nome e e-mail)');
   if (!dados.sig2Nome || !dados.sig2Email) faltando.push('2º Signatário (nome e e-mail)');
   if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
@@ -478,29 +477,91 @@ function buscaGlobalHandler(v) {
 /* ==========================================================================
    ABA CONFIGURAÇÕES
    ========================================================================== */
+var CONFIG_KEYS = ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
+  'numero_inicial',
+  'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
+  'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'];
+
 function carregarConfig() {
   var c = estado.config || {};
-  ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
-   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
-   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'].forEach(function (k) {
+  CONFIG_KEYS.forEach(function (k) {
     var el = document.getElementById('cfg_' + k);
-    if (el) el.value = c[k] || '';
+    if (el) el.value = (c[k] === undefined || c[k] === null) ? '' : c[k];
   });
+  atualizarLogoPreview();
 }
 
 function salvarConfig() {
   var novas = {};
-  ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
-   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
-   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'].forEach(function (k) {
+  CONFIG_KEYS.forEach(function (k) {
     var el = document.getElementById('cfg_' + k);
     if (el) novas[k] = el.value;
   });
+  var ni = parseInt(novas.numero_inicial, 10);
+  if (novas.numero_inicial !== '' && (isNaN(ni) || ni < 1)) {
+    toast('Número inicial deve ser um inteiro maior ou igual a 1.', 'err');
+    return;
+  }
+  novas.numero_inicial = isNaN(ni) ? 1 : ni;
   overlay(true, 'Salvando...');
   gs('salvarConfiguracoes', novas).then(function (c) {
     overlay(false);
     estado.config = c;
     toast('Configurações salvas.', 'ok');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ---------- Logo do ofício ---------- */
+function atualizarLogoPreview() {
+  gs('obterLogoDataUrl').then(function (r) {
+    var img = document.getElementById('cfgLogoPreview');
+    var vazio = document.getElementById('cfgLogoVazio');
+    var origem = document.getElementById('cfgLogoOrigem');
+    if (!img) return;
+    if (r && r.ok) {
+      img.src = r.dataUrl;
+      img.style.display = 'block';
+      vazio.style.display = 'none';
+      origem.textContent = (r.origem === 'personalizado')
+        ? 'Logo personalizado em uso (sai no canto direito do cabeçalho).'
+        : 'Usando o logo padrão embutido. Envie o arquivo oficial da marca para substituir.';
+    } else {
+      img.style.display = 'none';
+      vazio.style.display = 'inline';
+      origem.textContent = 'Nenhum logo configurado — o ofício sai sem logo.';
+    }
+  }).catch(function () {});
+}
+
+function enviarLogo(input) {
+  var f = input.files && input.files[0];
+  if (!f) return;
+  if (!/^image\/(png|jpe?g)$/i.test(f.type)) { toast('Envie uma imagem PNG ou JPG.', 'err'); return; }
+  if (f.size > 2 * 1024 * 1024) { toast('Imagem muito grande (máximo 2 MB).', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var b64 = String(reader.result).split(',')[1] || '';
+    overlay(true, 'Enviando logo...');
+    gs('salvarLogo', { base64: b64, filename: f.name, mimeType: f.type }).then(function (r) {
+      overlay(false);
+      toast(r.mensagem, r.ok ? 'ok' : 'err');
+      if (r.ok) {
+        if (estado.config) estado.config.logo_file_id = 'atualizado';
+        atualizarLogoPreview();
+      }
+    }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+  };
+  reader.readAsDataURL(f);
+  input.value = '';
+}
+
+function removerLogoUi() {
+  overlay(true, 'Removendo logo...');
+  gs('removerLogo').then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+    if (estado.config) estado.config.logo_file_id = '';
+    atualizarLogoPreview();
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 

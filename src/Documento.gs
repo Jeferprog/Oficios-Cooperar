@@ -21,39 +21,55 @@ function gerarDocumento_(reg) {
 
   var doc = DocumentApp.create(nomeBase);
   var corpo = doc.getBody();
-  corpo.setMarginTop(56).setMarginBottom(56).setMarginLeft(72).setMarginRight(72);
+  // Página A4 e margens reduzidas para caber em uma folha
+  try { corpo.setPageWidth(595.3).setPageHeight(841.9); } catch (e) {}
+  corpo.setMarginTop(34).setMarginBottom(24).setMarginLeft(48).setMarginRight(48);
+
+  // Encolhe o parágrafo vazio inicial que o Docs cria por padrão
+  try {
+    var attrs0 = {};
+    attrs0[DocumentApp.Attribute.FONT_SIZE] = 1;
+    attrs0[DocumentApp.Attribute.SPACING_AFTER] = 0;
+    corpo.getChild(0).asParagraph().setAttributes(attrs0);
+  } catch (e) {}
 
   var azul = '#002b5c';
   var cinza = '#43474f';
 
-  // Cabeçalho: nome da cooperativa
-  var cab = corpo.appendParagraph(cfg.coop_nome || 'Cooperativa de Crédito');
-  cab.setHeading(DocumentApp.ParagraphHeading.TITLE);
-  cab.editAsText().setForegroundColor(azul).setBold(true);
-  cab.setFontSize(16);
-
-  var sub = corpo.appendParagraph('Gestão de Ofícios de Parâmetros');
-  sub.setFontSize(9).editAsText().setForegroundColor(cinza);
-  sub.setSpacingAfter(14);
+  // Cabeçalho: nome da cooperativa à esquerda e logo à direita (tabela sem bordas)
+  var cabTable = corpo.appendTable([[cfg.coop_nome || 'Cooperativa de Crédito', '']]);
+  cabTable.setBorderWidth(0);
+  var celEsq = cabTable.getRow(0).getCell(0);
+  var celDir = cabTable.getRow(0).getCell(1);
+  celEsq.setWidth(345).setPaddingTop(0).setPaddingBottom(0).setPaddingLeft(0);
+  celDir.setWidth(145).setPaddingTop(0).setPaddingBottom(0).setPaddingRight(0);
+  celEsq.setVerticalAlignment(DocumentApp.VerticalAlignment.CENTER);
+  celEsq.getChild(0).asParagraph().editAsText().setBold(true).setForegroundColor(azul).setFontSize(15);
+  var pLogo = celDir.getChild(0).asParagraph();
+  pLogo.setAlignment(DocumentApp.HorizontalAlignment.RIGHT);
+  var logoBlob = obterLogoBlob_(cfg);
+  if (logoBlob) {
+    try { dimensionarLogo_(pLogo.appendInlineImage(logoBlob), 135); } catch (e) {}
+  }
 
   // Número e data
   var pNum = corpo.appendParagraph('OFÍCIO Nº ' + numeroFmt);
-  pNum.setBold(true).setFontSize(12).editAsText().setForegroundColor(azul);
+  pNum.setBold(true).setFontSize(12).setSpacingBefore(8).editAsText().setForegroundColor(azul);
 
   var dataExtenso = (cfg.coop_cidade || '') + ', ' + dataPorExtenso_(new Date());
   var pData = corpo.appendParagraph(dataExtenso);
   pData.setFontSize(10).editAsText().setForegroundColor(cinza);
-  pData.setSpacingAfter(12);
+  pData.setSpacingAfter(8);
 
   // Assunto e destinatário
   var assunto = (cfg.oficio_assunto_prefixo || 'Abertura de Parâmetro') + ' — ' + reg.modalidade;
   var pAss = corpo.appendParagraph('Assunto: ' + assunto);
-  pAss.setBold(true).setFontSize(11);
-  pAss.setSpacingAfter(8);
+  pAss.setBold(true).setFontSize(10);
+  pAss.setSpacingAfter(6);
 
   var pDest = corpo.appendParagraph(cfg.coop_destinatario || 'À Diretoria de Crédito');
-  pDest.setFontSize(11);
-  pDest.setSpacingAfter(12);
+  pDest.setFontSize(10);
+  pDest.setSpacingAfter(8);
 
   // Introdução
   var intro = corpo.appendParagraph(
@@ -61,15 +77,15 @@ function gerarDocumento_(reg) {
     'referente à operação de crédito a seguir detalhada, submetendo à apreciação e ' +
     'aprovação as condições negociadas:'
   );
-  intro.setFontSize(11).setSpacingAfter(10);
+  intro.setFontSize(10).setSpacingAfter(8);
   intro.editAsText().setBold(false);
 
   // Tabela de dados da operação
   var linhas = [
     ['Modalidade', reg.modalidade],
     ['Associado', reg.associado],
-    ['CPF/CNPJ', reg.cpfCnpj],
-    ['Valor da Operação', formatarMoeda_(reg.valorOperacao)],
+    ['CPF/CNPJ', textoOuNaoDefinido_(reg.cpfCnpj)],
+    ['Valor da Operação', moedaOuNaoDefinido_(reg.valorOperacao)],
     ['Prazo da Operação', reg.prazoOperacao || '—'],
     ['Taxa Negociada', formatarTaxa_(reg.taxaNegociada)],
     ['Finalidade do Crédito', reg.finalidade || '—'],
@@ -82,19 +98,18 @@ function gerarDocumento_(reg) {
     var celRotulo = tabela.getRow(i).getCell(0);
     celRotulo.setBackgroundColor('#f2f4f6');
     celRotulo.setWidth(170);
-    celRotulo.editAsText().setBold(true).setForegroundColor(azul).setFontSize(10);
+    celRotulo.editAsText().setBold(true).setForegroundColor(azul).setFontSize(9);
     var celValor = tabela.getRow(i).getCell(1);
-    celValor.editAsText().setBold(false).setForegroundColor('#191c1e').setFontSize(10);
+    celValor.editAsText().setBold(false).setForegroundColor('#191c1e').setFontSize(9);
   }
 
   // Parecer / motivo
-  corpo.appendParagraph('').setSpacingAfter(4);
   var hParecer = corpo.appendParagraph('MOTIVO DA CONTRATAÇÃO / PARECER DE DEFESA DO CRÉDITO');
-  hParecer.setBold(true).setFontSize(11).editAsText().setForegroundColor(azul);
-  hParecer.setSpacingBefore(10).setSpacingAfter(6);
+  hParecer.setBold(true).setFontSize(10).editAsText().setForegroundColor(azul);
+  hParecer.setSpacingBefore(8).setSpacingAfter(4);
 
   var pParecer = corpo.appendParagraph(reg.motivoParecer || '—');
-  pParecer.setFontSize(11).setSpacingAfter(16);
+  pParecer.setFontSize(10).setSpacingAfter(10);
   pParecer.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
 
   // Fechamento
@@ -102,13 +117,11 @@ function gerarDocumento_(reg) {
     'Sendo o que se apresenta para o momento, colocamo-nos à disposição para os ' +
     'esclarecimentos que se fizerem necessários.'
   );
-  fecho.setFontSize(11).setSpacingAfter(28);
+  fecho.setFontSize(10).setSpacingAfter(26);
   fecho.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
 
-  // Blocos de assinatura (2 representantes)
-  appendBlocoAssinatura_(corpo, reg.sig1Nome, reg.sig1Cargo);
-  corpo.appendParagraph('').setSpacingAfter(18);
-  appendBlocoAssinatura_(corpo, reg.sig2Nome, reg.sig2Cargo);
+  // Assinaturas lado a lado (2 representantes)
+  tabelaAssinaturas_(corpo, reg);
 
   // Nota gov.br
   var nota = corpo.appendParagraph(
@@ -116,7 +129,7 @@ function gerarDocumento_(reg) {
     'Assinatura Eletrônica gov.br. A validade jurídica é conferida pelas assinaturas ' +
     'digitais anexadas ao arquivo PDF final.'
   );
-  nota.setFontSize(8).setSpacingBefore(28).editAsText().setForegroundColor(cinza).setItalic(true);
+  nota.setFontSize(7).setSpacingBefore(12).editAsText().setForegroundColor(cinza).setItalic(true);
 
   doc.saveAndClose();
 
@@ -130,14 +143,39 @@ function gerarDocumento_(reg) {
   return { docId: doc.getId(), pdfId: pdfFile.getId() };
 }
 
-function appendBlocoAssinatura_(corpo, nome, cargo) {
-  var linha = corpo.appendParagraph('__________________________________________');
-  linha.setFontSize(11).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  var pNome = corpo.appendParagraph(nome || '');
-  pNome.setBold(true).setFontSize(11).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  var pCargo = corpo.appendParagraph(cargo || 'Representante da Cooperativa');
-  pCargo.setFontSize(10).setAlignment(DocumentApp.HorizontalAlignment.CENTER)
+/**
+ * Assinaturas lado a lado: tabela invisível de 1 linha x 2 colunas.
+ */
+function tabelaAssinaturas_(corpo, reg) {
+  var t = corpo.appendTable([['', '']]);
+  t.setBorderWidth(0);
+  try { t.setBorderColor('#ffffff'); } catch (e) {}
+  preencherCelulaAssinatura_(t.getRow(0).getCell(0), reg.sig1Nome, reg.sig1Cargo);
+  preencherCelulaAssinatura_(t.getRow(0).getCell(1), reg.sig2Nome, reg.sig2Cargo);
+  return t;
+}
+
+function preencherCelulaAssinatura_(cel, nome, cargo) {
+  cel.setWidth(245).setPaddingTop(0).setPaddingBottom(0);
+  var pLinha = cel.getChild(0).asParagraph();
+  pLinha.editAsText().setText('_____________________________');
+  pLinha.setFontSize(10).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  var pNome = cel.appendParagraph(nome || '');
+  pNome.setBold(true).setFontSize(10).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  var pCargo = cel.appendParagraph(cargo || 'Representante da Cooperativa');
+  pCargo.setFontSize(9).setAlignment(DocumentApp.HorizontalAlignment.CENTER)
     .editAsText().setForegroundColor('#43474f');
+}
+
+/**
+ * Redimensiona o logo mantendo a proporção, limitado por largura/altura máximas.
+ */
+function dimensionarLogo_(img, larguraMax, alturaMax) {
+  alturaMax = alturaMax || 60;
+  var w = img.getWidth(), h = img.getHeight();
+  if (!w || !h) return;
+  var f = Math.min(larguraMax / w, alturaMax / h, 1);
+  img.setWidth(Math.round(w * f)).setHeight(Math.round(h * f));
 }
 
 function dataPorExtenso_(d) {

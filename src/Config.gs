@@ -82,7 +82,9 @@ var CFG = {
     sig2_nome_padrao: '',
     sig2_email_padrao: '',
     sig2_cargo_padrao: 'Representante da Cooperativa',
-    gov_assinador_url: 'https://assinador.iti.br/'
+    gov_assinador_url: 'https://assinador.iti.br/',
+    numero_inicial: 1,
+    logo_file_id: ''
   }
 };
 
@@ -146,4 +148,86 @@ function salvarConfiguracoes(novas) {
  */
 function getUrlWebApp_() {
   return ScriptApp.getService().getUrl();
+}
+
+/* ------------------------------------------------------------------ *
+ * Logo do cabeçalho do ofício
+ * O logo é armazenado como arquivo no Drive (pasta raiz) e seu ID fica
+ * na configuração "logo_file_id". Assim não esbarra no limite de 9KB
+ * das Propriedades do Script.
+ * ------------------------------------------------------------------ */
+
+/**
+ * Salva (ou substitui) o logo enviado pelo usuário.
+ * @param {Object} payload { base64, filename, mimeType }
+ */
+function salvarLogo(payload) {
+  payload = payload || {};
+  if (!payload.base64) return { ok: false, mensagem: 'Nenhuma imagem recebida.' };
+  var mime = payload.mimeType || 'image/png';
+  if (mime.indexOf('image/') !== 0) return { ok: false, mensagem: 'Envie um arquivo de imagem (PNG ou JPG).' };
+
+  var props = PropertiesService.getScriptProperties();
+  var pastaRaiz = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_RAIZ));
+
+  // remove logo anterior, se houver
+  var cfg = getConfiguracoes();
+  if (cfg.logo_file_id) {
+    try { DriveApp.getFileById(cfg.logo_file_id).setTrashed(true); } catch (e) {}
+  }
+
+  var bytes = Utilities.base64Decode(payload.base64);
+  var ext = (mime.indexOf('png') > -1) ? 'png' : 'jpg';
+  var blob = Utilities.newBlob(bytes, mime, 'logo-oficio.' + ext);
+  var arquivo = pastaRaiz.createFile(blob);
+  salvarConfiguracoes({ logo_file_id: arquivo.getId() });
+  return { ok: true, mensagem: 'Logo atualizado.', dataUrl: 'data:' + mime + ';base64,' + payload.base64 };
+}
+
+/**
+ * Remove o logo configurado (volta a usar o logo padrão embutido, se houver).
+ */
+function removerLogo() {
+  var cfg = getConfiguracoes();
+  if (cfg.logo_file_id) {
+    try { DriveApp.getFileById(cfg.logo_file_id).setTrashed(true); } catch (e) {}
+  }
+  salvarConfiguracoes({ logo_file_id: '' });
+  return { ok: true, mensagem: 'Logo removido.' };
+}
+
+/**
+ * Retorna o logo atual como data URL, para pré-visualização na interface.
+ */
+function obterLogoDataUrl() {
+  var cfg = getConfiguracoes();
+  try {
+    if (cfg.logo_file_id) {
+      var blob = DriveApp.getFileById(cfg.logo_file_id).getBlob();
+      return { ok: true, dataUrl: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()), origem: 'personalizado' };
+    }
+  } catch (e) {}
+  if (typeof LOGO_PADRAO_BASE64 !== 'undefined' && LOGO_PADRAO_BASE64) {
+    return { ok: true, dataUrl: 'data:image/png;base64,' + LOGO_PADRAO_BASE64, origem: 'padrao' };
+  }
+  return { ok: false };
+}
+
+/**
+ * Blob do logo para inserir no documento (arquivo do usuário ou padrão embutido).
+ * @return {Blob|null}
+ */
+function obterLogoBlob_(cfg) {
+  cfg = cfg || getConfiguracoes();
+  try {
+    if (cfg.logo_file_id) {
+      return DriveApp.getFileById(cfg.logo_file_id).getBlob();
+    }
+  } catch (e) {}
+  if (typeof LOGO_PADRAO_BASE64 !== 'undefined' && LOGO_PADRAO_BASE64) {
+    try {
+      return Utilities.newBlob(Utilities.base64Decode(LOGO_PADRAO_BASE64), 'image/png', 'logo.png');
+    } catch (e) {}
+  }
+  return null;
 }
