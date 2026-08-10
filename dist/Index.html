@@ -803,9 +803,9 @@ td.center{text-align:center;}
           <span class="hint">Recebe um aviso sempre que uma ata for concluída no repositório.</span>
         </div>
 
-        <h3 class="section-title">Logos dos Documentos</h3>
+        <h3 class="section-title">Logo do Cabeçalho</h3>
 
-        <div class="field col-6">
+        <div class="field col-12">
           <label class="label">Logo do cabeçalho (ofícios e atas)</label>
           <div class="logo-row">
             <div class="logo-preview">
@@ -821,24 +821,6 @@ td.center{text-align:center;}
             </div>
           </div>
           <span class="hint" id="cfgLogoOrigem"></span>
-        </div>
-
-        <div class="field col-6">
-          <label class="label">Logo central / marca d'água (ata)</label>
-          <div class="logo-row">
-            <div class="logo-preview">
-              <img id="cfgMarcaPreview" alt="Marca d'água">
-              <span id="cfgMarcaVazio">Sem marca d'água</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <label class="btn btn-secondary" style="cursor:pointer;">
-                Enviar (PNG/JPG)
-                <input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="enviarLogo(this,'marcadagua')">
-              </label>
-              <button type="button" class="btn btn-ghost" onclick="removerLogoUi('marcadagua')">Remover</button>
-            </div>
-          </div>
-          <span class="hint" id="cfgMarcaOrigem"></span>
         </div>
 
         <h3 class="section-title">Cabeçalho da Ata (identificação da cooperativa)</h3>
@@ -1488,7 +1470,6 @@ function carregarConfig() {
     if (el) el.value = (c[k] === undefined || c[k] === null) ? '' : c[k];
   });
   atualizarLogoPreview('cabecalho');
-  atualizarLogoPreview('marcadagua');
 }
 
 function salvarConfig() {

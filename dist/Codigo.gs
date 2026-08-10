@@ -1336,8 +1336,28 @@ function getAbaAtas_() {
     aba.appendRow(CFG_ATAS.COLUNAS);
     aba.setFrozenRows(1);
     aba.getRange(1, 1, 1, CFG_ATAS.COLUNAS.length).setFontWeight('bold');
+    // numero e dataHora como TEXTO (evita conversão automática em data)
+    var cN = CFG_ATAS.COLUNAS.indexOf('numero') + 1;
+    var cD = CFG_ATAS.COLUNAS.indexOf('dataHora') + 1;
+    aba.getRange(2, cN, aba.getMaxRows() - 1, 1).setNumberFormat('@');
+    aba.getRange(2, cD, aba.getMaxRows() - 1, 1).setNumberFormat('@');
   }
   return aba;
+}
+
+/**
+ * Grava a linha da ata forçando as colunas numero e dataHora como texto,
+ * para o Google Sheets não interpretá-las como data.
+ */
+function escreverLinhaAta_(obj, linha) {
+  var aba = getAbaAtas_();
+  if (!linha) linha = aba.getLastRow() + 1;
+  var cN = CFG_ATAS.COLUNAS.indexOf('numero') + 1;
+  var cD = CFG_ATAS.COLUNAS.indexOf('dataHora') + 1;
+  aba.getRange(linha, cN).setNumberFormat('@');
+  aba.getRange(linha, cD).setNumberFormat('@');
+  aba.getRange(linha, 1, 1, CFG_ATAS.COLUNAS.length).setValues([ataObjetoParaLinha_(obj)]);
+  return linha;
 }
 
 function getPastaAtas_() {
@@ -1431,13 +1451,9 @@ function salvarAta(dados) {
       registro.pdfNome = res.nome;
     }
 
-    // Grava
-    if (existente) {
-      getAbaAtas_().getRange(existente.linha, 1, 1, CFG_ATAS.COLUNAS.length)
-        .setValues([ataObjetoParaLinha_(registro)]);
-    } else {
-      getAbaAtas_().appendRow(ataObjetoParaLinha_(registro));
-    }
+    // Grava (colunas numero/dataHora forçadas como texto para o Sheets não
+    // converter "06/2026" em data)
+    var linhaGravada = escreverLinhaAta_(registro, existente ? existente.linha : null);
 
     var mensagem = 'Ata salva.';
     // Conclusão + notificação
@@ -1446,9 +1462,7 @@ function salvarAta(dados) {
         registro.dataConclusao = new Date().toISOString();
       }
       registro.status = CFG_ATAS.STATUS.CONCLUIDA;
-      var achado2 = localizarLinhaAta_(registro.id);
-      getAbaAtas_().getRange(achado2.linha, 1, 1, CFG_ATAS.COLUNAS.length)
-        .setValues([ataObjetoParaLinha_(registro)]);
+      escreverLinhaAta_(registro, linhaGravada);
       var envio = notificarConclusaoAta_(registro);
       mensagem = 'Ata concluída. ' + (envio.enviado
         ? 'Notificação enviada.'
@@ -1638,23 +1652,6 @@ function construirDocAta_(reg, participantes) {
   try { corpo.setPageWidth(595.3).setPageHeight(841.9); } catch (e) {}
   corpo.setMarginTop(40).setMarginBottom(36).setMarginLeft(56).setMarginRight(56);
 
-  // Marca d'água central (repete por página, no cabeçalho). Melhor esforço.
-  var wmBlob = obterLogoBlob_(cfg, 'marcadagua');
-  if (wmBlob) {
-    try {
-      var header = doc.getHeader() || doc.addHeader();
-      var hp = header.appendParagraph('');
-      var wm = hp.addPositionedImage(wmBlob);
-      var larguraWm = 300;
-      var natW = wm.getWidth(), natH = wm.getHeight();
-      var prop = (natW && natH) ? (natH / natW) : 1;
-      wm.setWidth(larguraWm).setHeight(Math.round(larguraWm * prop));
-      wm.setLayout(DocumentApp.PositionedLayout.ABOVE_TEXT);
-      wm.setLeftOffset(((595.3 - 56 - 56) - larguraWm) / 2);
-      wm.setTopOffset(300);
-    } catch (e) {}
-  }
-
   // Cabeçalho: logo à esquerda + identificação da cooperativa à direita
   var logoBlob = obterLogoBlob_(cfg, 'cabecalho');
   var cab = corpo.appendTable([['', '']]);
@@ -1678,12 +1675,12 @@ function construirDocAta_(reg, participantes) {
   if (cfg.coop_telefone) addId('Telefone: ' + cfg.coop_telefone);
 
   // Título
-  var titulo = corpo.appendParagraph('ATA Nº ' + (reg.numero || '') + ' — ' + (reg.tipoReuniao || ''));
+  var titulo = corpo.appendParagraph('ATA Nº ' + String(reg.numero || '').trim() + ' — ' + (reg.tipoReuniao || ''));
   titulo.setBold(true).setFontSize(12).setSpacingBefore(14).setSpacingAfter(10);
   titulo.editAsText().setForegroundColor(azul);
 
   // Seções
-  secaoAta_(corpo, 'I. DATA, HORA E LOCAL:', dataHoraExtensoAta_(reg.dataHora) + (reg.local ? ', na ' + reg.local : '') + '.');
+  secaoAta_(corpo, 'I. DATA, HORA E LOCAL:', dataHoraFormalAta_(reg.dataHora) + (reg.local ? ', na ' + reg.local : '') + '.');
   var nomes = participantes.map(function (p) { return p.nome + (p.cargo ? ' (' + p.cargo + ')' : ''); }).filter(function (x) { return x; });
   secaoAta_(corpo, 'II. PARTICIPANTES:', nomes.length ? nomes.join('; ') + '.' : '—');
   secaoAta_(corpo, 'III. PAUTA:', reg.pauta || '—');
@@ -1735,10 +1732,19 @@ function dataDaAta_(v) {
   return isNaN(d.getTime()) ? new Date() : d;
 }
 
-function dataHoraExtensoAta_(v) {
+/**
+ * Data por extenso no estilo formal de ata: "Aos 03 dias do mês de julho de
+ * 2026, às 09:00 horas". Lê a data/hora do valor do input datetime-local.
+ */
+function dataHoraFormalAta_(v) {
+  var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (m) {
+    var mesIdx = parseInt(m[2], 10) - 1;
+    return 'Aos ' + m[3] + ' dias do mês de ' + (MESES_PT[mesIdx] || '') +
+      ' de ' + m[1] + ', às ' + m[4] + ':' + m[5] + ' horas';
+  }
+  // fallback para dados antigos
   var d = dataDaAta_(v);
-  var hora = '';
-  var m = String(v).match(/T(\d{2}):(\d{2})/);
-  if (m) hora = ', às ' + m[1] + ':' + m[2] + ' horas';
-  return dataPorExtenso_(d) + hora;
+  return 'Aos ' + ('0' + d.getDate()).slice(-2) + ' dias do mês de ' +
+    MESES_PT[d.getMonth()] + ' de ' + d.getFullYear();
 }
