@@ -25,7 +25,9 @@ var CFG_ATAS = {
     'dataCriacao',
     'dataConclusao',
     'criadoPor',
-    'atualizadoEm'
+    'atualizadoEm',
+    'docGeradoId',     // Google Doc do rascunho gerado
+    'pdfGeradoId'      // PDF do rascunho gerado
   ],
   STATUS: { ELAB: 'EM_ELABORACAO', CONCLUIDA: 'CONCLUIDA' },
   STATUS_LABEL: { EM_ELABORACAO: 'Em elaboração', CONCLUIDA: 'Concluída' }
@@ -296,4 +298,155 @@ function formatarDataHoraBR_(v) {
   var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if (m) return m[3] + '/' + m[2] + '/' + m[1] + ' ' + m[4] + ':' + m[5];
   return String(v);
+}
+
+/* ------------------------------------------------------------------ *
+ * Geração do documento da ata (rascunho) — modelo Cresol
+ * ------------------------------------------------------------------ */
+
+/**
+ * Gera (ou regenera) o documento da ata a partir dos campos e retorna a URL
+ * do Google Doc (editável) mais o PDF exportado.
+ */
+function gerarAtaDocumento(id) {
+  var achado = localizarLinhaAta_(id);
+  if (!achado) return { ok: false, mensagem: 'Ata não encontrada.' };
+  var reg = achado.obj;
+  var participantes = [];
+  try { participantes = JSON.parse(reg.participantes || '[]'); } catch (e) {}
+
+  // descarta rascunho anterior
+  ['docGeradoId', 'pdfGeradoId'].forEach(function (k) {
+    if (reg[k]) { try { DriveApp.getFileById(reg[k]).setTrashed(true); } catch (e) {} }
+  });
+
+  var res = construirDocAta_(reg, participantes);
+  reg.docGeradoId = res.docId;
+  reg.pdfGeradoId = res.pdfId;
+  reg.atualizadoEm = new Date().toISOString();
+  getAbaAtas_().getRange(achado.linha, 1, 1, CFG_ATAS.COLUNAS.length).setValues([ataObjetoParaLinha_(reg)]);
+
+  return { ok: true, docUrl: res.docUrl, mensagem: 'Documento (rascunho) gerado. Abra para revisar, imprimir e coletar as assinaturas.' };
+}
+
+function baixarRascunhoAta(id) {
+  var achado = localizarLinhaAta_(id);
+  if (!achado || !achado.obj.pdfGeradoId) return { ok: false, mensagem: 'Rascunho ainda não gerado.' };
+  return pdfComoBase64_(achado.obj.pdfGeradoId);
+}
+
+function construirDocAta_(reg, participantes) {
+  var cfg = getConfiguracoes();
+  var pasta = getPastaAtas_();
+  var azul = '#002b5c', cinza = '#43474f';
+
+  var nomeBase = 'Ata-' + sanitizarNome_(reg.numero || reg.id) + '-' + sanitizarNome_(reg.tipoReuniao);
+  var doc = DocumentApp.create(nomeBase);
+  var corpo = doc.getBody();
+  try { corpo.setPageWidth(595.3).setPageHeight(841.9); } catch (e) {}
+  corpo.setMarginTop(40).setMarginBottom(36).setMarginLeft(56).setMarginRight(56);
+
+  // Marca d'água central (repete por página, no cabeçalho). Melhor esforço.
+  var wmBlob = obterLogoBlob_(cfg, 'marcadagua');
+  if (wmBlob) {
+    try {
+      var header = doc.getHeader() || doc.addHeader();
+      var hp = header.appendParagraph('');
+      var wm = hp.addPositionedImage(wmBlob);
+      var larguraWm = 300;
+      var natW = wm.getWidth(), natH = wm.getHeight();
+      var prop = (natW && natH) ? (natH / natW) : 1;
+      wm.setWidth(larguraWm).setHeight(Math.round(larguraWm * prop));
+      wm.setLayout(DocumentApp.PositionedLayout.ABOVE_TEXT);
+      wm.setLeftOffset(((595.3 - 56 - 56) - larguraWm) / 2);
+      wm.setTopOffset(300);
+    } catch (e) {}
+  }
+
+  // Cabeçalho: logo à esquerda + identificação da cooperativa à direita
+  var logoBlob = obterLogoBlob_(cfg, 'cabecalho');
+  var cab = corpo.appendTable([['', '']]);
+  cab.setBorderWidth(0);
+  var cLogo = cab.getRow(0).getCell(0), cId = cab.getRow(0).getCell(1);
+  cLogo.setWidth(120).setPaddingTop(0).setPaddingBottom(0).setPaddingLeft(0);
+  cId.setWidth(370).setPaddingTop(0).setPaddingBottom(0).setPaddingRight(0);
+  cLogo.setVerticalAlignment(DocumentApp.VerticalAlignment.CENTER);
+  var pl = cLogo.getChild(0).asParagraph();
+  if (logoBlob) { try { dimensionarLogo_(pl.appendInlineImage(logoBlob), 110, 66); } catch (e) {} }
+  var idP = cId.getChild(0).asParagraph();
+  idP.editAsText().setText(cfg.coop_nome_completo || cfg.coop_nome || 'Cooperativa').setBold(true).setFontSize(9).setForegroundColor(azul);
+  function addId(rot) {
+    var p = cId.appendParagraph(rot);
+    p.setBold(false).setFontSize(8);
+    p.editAsText().setForegroundColor(cinza);
+  }
+  if (cfg.coop_cnpj) addId('CNPJ: ' + cfg.coop_cnpj);
+  if (cfg.coop_nire) addId('NIRE: ' + cfg.coop_nire);
+  if (cfg.coop_endereco) addId('Endereço: ' + cfg.coop_endereco);
+  if (cfg.coop_telefone) addId('Telefone: ' + cfg.coop_telefone);
+
+  // Título
+  var titulo = corpo.appendParagraph('ATA Nº ' + (reg.numero || '') + ' — ' + (reg.tipoReuniao || ''));
+  titulo.setBold(true).setFontSize(12).setSpacingBefore(14).setSpacingAfter(10);
+  titulo.editAsText().setForegroundColor(azul);
+
+  // Seções
+  secaoAta_(corpo, 'I. DATA, HORA E LOCAL:', dataHoraExtensoAta_(reg.dataHora) + (reg.local ? ', na ' + reg.local : '') + '.');
+  var nomes = participantes.map(function (p) { return p.nome + (p.cargo ? ' (' + p.cargo + ')' : ''); }).filter(function (x) { return x; });
+  secaoAta_(corpo, 'II. PARTICIPANTES:', nomes.length ? nomes.join('; ') + '.' : '—');
+  secaoAta_(corpo, 'III. PAUTA:', reg.pauta || '—');
+  secaoAta_(corpo, 'IV. DELIBERAÇÕES:', reg.deliberacoes || '—');
+
+  var fecho = corpo.appendParagraph('Nada mais havendo a tratar, foi encerrada a reunião e lavrada a presente ata, que segue assinada pelos participantes.');
+  fecho.setFontSize(10).setSpacingBefore(8).setSpacingAfter(16).setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+
+  var ld = corpo.appendParagraph((cfg.coop_cidade || '') + ', ' + dataPorExtenso_(dataDaAta_(reg.dataHora)) + '.');
+  ld.setFontSize(10).setSpacingAfter(14).setAlignment(DocumentApp.HorizontalAlignment.RIGHT);
+
+  // Tabela de participantes (Nome | Cargo | Assinatura) — assinatura física
+  var linhas = [['Participantes (nome)', 'Cargo', 'Assinatura']];
+  participantes.forEach(function (p) { linhas.push([p.nome || '', p.cargo || '', '']); });
+  if (!participantes.length) linhas.push(['', '', '']);
+  var tab = corpo.appendTable(linhas);
+  tab.setBorderColor('#c4c6d0').setBorderWidth(0.5);
+  var hr = tab.getRow(0);
+  for (var c = 0; c < 3; c++) {
+    hr.getCell(c).setBackgroundColor('#f2f4f6');
+    hr.getCell(c).editAsText().setBold(true).setFontSize(9).setForegroundColor(azul);
+  }
+  for (var r = 1; r < tab.getNumRows(); r++) {
+    for (var cc = 0; cc < 3; cc++) tab.getRow(r).getCell(cc).editAsText().setFontSize(9);
+    tab.getRow(r).getCell(2).setWidth(190);
+    tab.getRow(r).getCell(2).appendParagraph(''); // espaço para assinar
+  }
+
+  doc.saveAndClose();
+  var arqDoc = DriveApp.getFileById(doc.getId());
+  moverArquivo_(arqDoc, pasta);
+  try { var email = obterEmailUsuario_(); if (email) arqDoc.addEditor(email); } catch (e) {}
+  var pdfFile = pasta.createFile(arqDoc.getAs('application/pdf').setName(nomeBase + '.pdf'));
+  return { docId: doc.getId(), pdfId: pdfFile.getId(), docUrl: doc.getUrl() };
+}
+
+function secaoAta_(corpo, titulo, texto) {
+  var p = corpo.appendParagraph('');
+  var t = p.editAsText();
+  t.setText(titulo + ' ' + texto);
+  p.setFontSize(10).setSpacingAfter(8).setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+  t.setBold(false);
+  if (titulo.length > 0) t.setBold(0, titulo.length - 1, true);
+  return p;
+}
+
+function dataDaAta_(v) {
+  var d = new Date(v);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
+function dataHoraExtensoAta_(v) {
+  var d = dataDaAta_(v);
+  var hora = '';
+  var m = String(v).match(/T(\d{2}):(\d{2})/);
+  if (m) hora = ', às ' + m[1] + ':' + m[2] + ' horas';
+  return dataPorExtenso_(d) + hora;
 }

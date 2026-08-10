@@ -1,27 +1,52 @@
-# Portal de Ofícios — Cooperativa de Crédito
+# Portal Cooperar — Plataforma modular da cooperativa
 
-Sistema para **geração de ofícios de abertura de parâmetros**, com **fluxo de duas
-assinaturas eletrônicas gov.br** (uma após a outra), **notificação por e-mail** ao
-signatário com link para o protocolo e **arquivo histórico** dos ofícios finalizados
-em ordem crescente de número.
+Plataforma em **Google Apps Script** (Web App) que hospeda **módulos** independentes.
+Cada módulo é um sistema completo, com suas próprias abas, e novos módulos podem ser
+adicionados conforme a necessidade. Um **seletor de módulos** na barra lateral alterna
+entre eles.
 
-Construído em **Google Apps Script** (Web App), usando **Google Planilhas** como banco
-de dados, **Google Drive** para armazenar os PDFs e **Gmail/MailApp** para notificações.
-A interface não depende de CDNs externas (CSS e ícones embutidos), para funcionar bem
-em **redes restritas**.
+- **Módulo Ofícios** — geração de ofícios de abertura de parâmetros, **fluxo de duas
+  assinaturas gov.br** (uma após a outra), **notificação por e-mail** e **arquivo
+  histórico** em ordem crescente de número.
+- **Módulo Atas** — **repositório de atas**: registro dos dados da reunião, lista de
+  participantes (com marcação de quem assinou), **upload do PDF final**, numeração
+  manual, **notificação na conclusão** e **geração do documento** da ata (rascunho
+  editável) a partir dos campos.
+
+Usa **Google Planilhas** como banco, **Google Drive** para os arquivos e
+**Gmail/MailApp** para notificações. A interface não depende de CDNs externas (CSS e
+ícones embutidos), para funcionar bem em **redes restritas**.
 
 ---
 
 ## 1. Como funciona
 
-Três abas principais (mais Configurações), fiéis ao design aprovado:
+### Módulo Ofícios
 
 | Aba | Função |
 |-----|--------|
 | **Geração** | Formulário com todos os dados da operação + os 2 signatários. Gera o Google Doc → PDF e inicia o fluxo. |
 | **Assinaturas** | Ofícios pendentes, com *stepper* mostrando a etapa (1ª → 2ª → concluído). Baixe o PDF, assine no gov.br e envie de volta. |
 | **Arquivo Histórico** | Ofícios finalizados (com 2 assinaturas), em ordem crescente de número, com download do PDF. |
-| **Configurações** | Nome/cidade da cooperativa, destinatário, prefixo do assunto e signatários padrão. |
+
+### Módulo Atas
+
+| Aba | Função |
+|-----|--------|
+| **Registrar Ata** | Tipo de reunião (campo livre), número manual, data/hora, local, pauta, deliberações, participantes (nome/cargo/assinou) e upload do PDF final. Botões: salvar rascunho, **gerar documento** (rascunho editável no Docs) e salvar e concluir (notifica por e-mail). |
+| **Repositório** | Atas registradas, com status, contagem de assinaturas, download do PDF e geração/edição do documento. |
+
+> **Atas × ofícios:** a ata **não** usa o fluxo gov.br — as assinaturas são físicas.
+> O sistema controla quem assinou e guarda o PDF final. O documento gerado usa o
+> **logo de cabeçalho** e a **marca d'água central** configurados. A marca d'água no
+> Google Docs é uma aproximação (imagem clara ao centro, repetida por página).
+
+### Configurações (compartilhadas)
+
+Nome/identificação da cooperativa (inclusive CNPJ, NIRE, endereço e telefone para o
+cabeçalho da ata), destinatário e prefixo dos ofícios, número inicial da sequência de
+ofícios, e-mail de notificação de conclusão de ata, **logo do cabeçalho** e **logo
+central/marca d'água**, e signatários padrão de ofício.
 
 ### Fluxo de assinatura (gov.br, em sequência)
 
@@ -59,13 +84,16 @@ src/
 ├── Documento.gs           # Gera o Google Doc do ofício e exporta o PDF  ← MODELO
 ├── Assinaturas.gs         # Fluxo de 2 assinaturas (upload sequencial)
 ├── Email.gs               # Notificações com link do protocolo
+├── Atas.gs                # Módulo Atas: repositório + geração do documento
+├── LogoPadrao.gs          # Logo padrão embutido (cabeçalho)
 └── ui/
-    ├── Index.html         # Shell (sidebar, topbar, footer)
+    ├── Index.html         # Shell (sidebar, seletor de módulos, topbar, footer)
     ├── Estilos.html       # CSS próprio (tema navy "Trust & Equity")
-    ├── TabGeracao.html    # Aba Geração
-    ├── TabAssinaturas.html# Aba Assinaturas (stepper + upload)
-    ├── TabArquivo.html    # Aba Arquivo Histórico (tabela)
-    ├── TabConfig.html     # Aba Configurações
+    ├── TabGeracao.html    # Ofícios — Geração
+    ├── TabAssinaturas.html# Ofícios — Assinaturas (stepper + upload)
+    ├── TabArquivo.html    # Ofícios — Arquivo Histórico (tabela)
+    ├── TabAtas.html       # Atas — Registrar + Repositório
+    ├── TabConfig.html     # Configurações
     └── Script.html        # Lógica do cliente (google.script.run)
 
 dist/                      # Versão UNIFICADA (gerada de src/) p/ instalação manual

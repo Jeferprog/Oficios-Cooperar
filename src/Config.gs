@@ -86,7 +86,13 @@ var CFG = {
     numero_inicial: 1,
     logo_file_id: '',
     logo_marca_dagua_file_id: '',
-    ata_email_conclusao: ''
+    ata_email_conclusao: '',
+    // Identificação usada no cabeçalho do documento da ata
+    coop_nome_completo: '',
+    coop_cnpj: '',
+    coop_nire: '',
+    coop_endereco: '',
+    coop_telefone: ''
   }
 };
 
