@@ -1,0 +1,1275 @@
+<!--
+  Portal de Ofícios — INTERFACE (arquivo único).
+  Gerado a partir de /src/ui/*. Para instalação MANUAL, crie no editor do
+  Apps Script UM arquivo HTML chamado exatamente  ui/Index  e cole todo este
+  conteúdo. (Quem usa clasp deve usar os arquivos modulares em /src/ui.)
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Ofícios</title>
+  <style>
+/* =========================================================================
+   Portal de Ofícios — estilos próprios (Design "Trust & Equity System")
+   Sem dependência de CDN: robusto para redes restritas.
+   ========================================================================= */
+:root{
+  --primary:#001736;          /* botões/marca (navy profundo) */
+  --primary-2:#002b5c;        /* títulos de seção / acentos   */
+  --on-primary:#ffffff;
+  --primary-container:#002b5c;
+  --on-primary-container:#7594cb;
+  --bg:#f7f9fb;
+  --surface:#ffffff;
+  --surface-low:#f2f4f6;
+  --surface-container:#eceef0;
+  --surface-container-high:#e6e8ea;
+  --surface-container-highest:#e0e3e5;
+  --on-surface:#191c1e;
+  --on-surface-variant:#43474f;
+  --outline:#747780;
+  --outline-variant:#c4c6d0;
+  --secondary:#505f76;
+  --secondary-container:#d0e1fb;
+  --on-secondary-container:#264779;
+  --success:#10b981;
+  --success-bg:#e7f7f0;
+  --pending:#b8860b;
+  --pending-bg:#fbf3e0;
+  --error:#ba1a1a;
+  --error-bg:#ffdad6;
+  --radius:4px;
+  --radius-lg:8px;
+  --radius-xl:12px;
+  --shadow-sm:0 1px 2px rgba(0,23,54,.06);
+  --shadow-md:0 4px 20px rgba(0,23,54,.10);
+  --sidebar-w:256px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;font-family:var(--font);background:var(--bg);color:var(--on-surface);
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+.hidden{display:none !important;}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh;}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:var(--surface-low);
+  border-right:1px solid var(--outline-variant);
+  display:flex;flex-direction:column;padding:24px 16px;gap:8px;
+  position:sticky;top:0;height:100vh;
+}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.content{flex:1;padding:24px 16px;overflow-x:hidden;}
+@media(min-width:768px){.content{padding:40px;}}
+
+/* ---------- Sidebar ---------- */
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding:0 4px;}
+.brand-badge{width:40px;height:40px;border-radius:999px;background:var(--primary-container);
+  color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brand-title{font-size:18px;font-weight:700;color:var(--primary-2);line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand-sub{font-size:12px;letter-spacing:.04em;color:var(--on-surface-variant);
+  text-transform:uppercase;font-weight:600;}
+.cta{width:100%;background:var(--primary);color:var(--on-primary);border:none;
+  border-radius:999px;padding:10px 16px;display:flex;align-items:center;justify-content:center;
+  gap:8px;font-weight:600;font-size:13px;letter-spacing:.03em;margin-bottom:16px;
+  transition:filter .15s;}
+.cta:hover{filter:brightness(1.25);}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1;}
+.navlink{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:var(--radius-lg);
+  color:var(--on-surface-variant);font-weight:600;font-size:13px;letter-spacing:.02em;
+  transition:background .15s,color .15s;border:none;background:none;width:100%;text-align:left;}
+.navlink:hover{background:var(--surface-container-high);color:var(--primary-2);}
+.navlink.active{background:var(--secondary-container);color:var(--on-secondary-container);}
+.navlink .ico{color:var(--secondary);flex-shrink:0;}
+.navlink.active .ico,.navlink:hover .ico{color:var(--primary-2);}
+.navlink .count{margin-left:auto;background:var(--pending);color:#fff;font-size:11px;
+  min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;
+  align-items:center;justify-content:center;font-weight:700;}
+.navlink.active .count{background:var(--primary-2);}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--outline-variant);padding-top:8px;
+  display:flex;flex-direction:column;gap:4px;}
+
+/* ---------- Topbar ---------- */
+.topbar{height:64px;background:var(--surface);border-bottom:1px solid var(--outline-variant);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;flex-shrink:0;}
+@media(min-width:768px){.topbar{padding:0 40px;}}
+.topbar-title{font-size:20px;font-weight:700;color:var(--primary-2);}
+.topbar-actions{display:flex;align-items:center;gap:12px;}
+.search{position:relative;display:none;}
+@media(min-width:640px){.search{display:block;}}
+.search input{padding:8px 14px 8px 38px;border:1px solid var(--outline-variant);
+  border-radius:999px;background:var(--surface);font-size:14px;width:240px;}
+.search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--on-surface-variant);}
+.icon-btn{background:none;border:none;padding:8px;border-radius:999px;color:var(--secondary);
+  display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;}
+.icon-btn:hover{background:var(--surface-low);color:var(--primary-2);}
+.hamburger{display:flex;}
+@media(min-width:768px){.hamburger{display:none;}}
+
+/* ---------- Page header ---------- */
+.page-head{margin-bottom:32px;}
+.page-head.row{display:flex;flex-direction:column;gap:16px;}
+@media(min-width:768px){.page-head.row{flex-direction:row;align-items:flex-end;justify-content:space-between;}}
+.page-title{font-size:28px;font-weight:600;letter-spacing:-.01em;color:var(--on-surface);margin-bottom:6px;}
+@media(min-width:768px){.page-title{font-size:32px;}}
+.page-sub{color:var(--on-surface-variant);font-size:16px;}
+
+/* ---------- Card ---------- */
+.card{background:var(--surface);border:1px solid var(--outline-variant);border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;}
+.card .accent{height:4px;width:100%;background:var(--primary-2);opacity:.85;}
+.card-body{padding:24px;}
+@media(min-width:768px){.card-body{padding:32px;}}
+
+/* ---------- Form ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;}
+.col-12{grid-column:span 12;}
+.col-8{grid-column:span 12;}
+.col-6{grid-column:span 12;}
+.col-4{grid-column:span 12;}
+@media(min-width:768px){
+  .col-8{grid-column:span 8;}
+  .col-6{grid-column:span 6;}
+  .col-4{grid-column:span 4;}
+}
+.field{display:flex;flex-direction:column;gap:6px;}
+.label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--on-surface-variant);}
+.input,.textarea,select.input{
+  width:100%;background:var(--surface);border:1px solid var(--outline-variant);
+  border-radius:var(--radius);padding:10px 12px;font-size:15px;font-family:inherit;
+  color:var(--on-surface);transition:box-shadow .15s,border-color .15s;
+}
+.input:focus,.textarea:focus,select.input:focus{
+  outline:none;border-color:var(--primary-2);box-shadow:0 0 0 2px rgba(0,43,92,.35);
+}
+.textarea{resize:vertical;min-height:64px;}
+.input.right{text-align:right;}
+.input-wrap{position:relative;display:flex;align-items:center;}
+.input-wrap .prefix,.input-wrap .suffix{position:absolute;color:var(--on-surface-variant);font-size:15px;}
+.input-wrap .prefix{left:12px;}
+.input-wrap .suffix{right:12px;}
+.input-wrap .input.has-prefix{padding-left:38px;}
+.input-wrap .input.has-suffix{padding-right:32px;}
+.section-title{grid-column:span 12;border-bottom:1px solid var(--surface-container-highest);
+  padding-bottom:8px;color:var(--primary-2);font-size:20px;font-weight:600;}
+.form-actions{grid-column:span 12;display:flex;justify-content:flex-end;gap:12px;
+  border-top:1px solid var(--surface-container-highest);padding-top:24px;margin-top:8px;}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:var(--radius-lg);
+  padding:12px 22px;font-weight:600;font-size:13px;letter-spacing:.03em;transition:filter .15s,background .15s;}
+.btn-primary{background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow-sm);}
+.btn-primary:hover{filter:brightness(1.25);}
+.btn-secondary{background:var(--secondary-container);color:var(--on-secondary-container);}
+.btn-secondary:hover{filter:brightness(.97);}
+.btn-ghost{background:transparent;color:var(--primary-2);border:1px solid var(--outline-variant);}
+.btn-ghost:hover{background:var(--surface-low);}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:none;}
+.btn.block{width:100%;justify-content:center;}
+
+/* ---------- Table (Arquivo) ---------- */
+.table-card{display:flex;flex-direction:column;min-height:400px;}
+.table-scroll{overflow-x:auto;flex:1;}
+table.data{width:100%;border-collapse:collapse;min-width:760px;}
+table.data thead th{background:var(--surface-container);color:var(--on-surface-variant);
+  font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;text-align:left;
+  padding:12px 24px;border-bottom:1px solid var(--surface-container-highest);white-space:nowrap;}
+table.data tbody td{padding:14px 24px;font-size:14px;border-bottom:1px solid var(--surface-container);
+  vertical-align:middle;}
+table.data tbody tr:hover{background:var(--surface-low);}
+td.num{font-weight:700;color:var(--primary-2);}
+td.right{text-align:right;}
+td.center{text-align:center;}
+.val{text-align:right;color:var(--secondary);font-variant-numeric:tabular-nums;}
+.empty{padding:48px 24px;text-align:center;color:var(--on-surface-variant);}
+.table-foot{border-top:1px solid var(--surface-container-highest);padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  font-size:14px;color:var(--on-surface-variant);}
+
+/* ---------- Status pill ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+  font-size:12px;font-weight:600;white-space:nowrap;}
+.pill.finalizado{background:var(--success-bg);color:#0a7a53;}
+.pill.aguarda{background:var(--pending-bg);color:var(--pending);}
+.pill.cancelado{background:var(--error-bg);color:var(--error);}
+.pill .dot{width:7px;height:7px;border-radius:999px;background:currentColor;}
+
+/* ---------- Filtros / busca no arquivo ---------- */
+.filters{display:flex;flex-direction:column;gap:12px;width:100%;}
+@media(min-width:640px){.filters{flex-direction:row;width:auto;}}
+.filters .search-box{position:relative;width:100%;}
+@media(min-width:640px){.filters .search-box{width:240px;}}
+.filters .search-box input{width:100%;padding:9px 14px 9px 38px;border:1px solid var(--outline-variant);
+  border-radius:var(--radius-lg);font-size:14px;background:var(--surface);}
+.filters .search-box .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--outline);}
+
+/* ---------- Cards de assinatura ---------- */
+.sign-list{display:grid;grid-template-columns:1fr;gap:16px;}
+@media(min-width:1024px){.sign-list{grid-template-columns:1fr 1fr;}}
+.sign-card{background:var(--surface);border:1px solid var(--outline-variant);border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;}
+.sign-card .top{height:4px;width:100%;}
+.sign-card .top.a1{background:var(--pending);}
+.sign-card .top.a2{background:var(--primary-2);}
+.sign-card-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+.sign-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.sign-num{font-size:18px;font-weight:700;color:var(--primary-2);}
+.sign-meta{font-size:13px;color:var(--on-surface-variant);}
+.sign-assoc{font-weight:600;color:var(--on-surface);font-size:15px;}
+
+/* ---------- Stepper ---------- */
+.stepper{display:flex;align-items:center;gap:8px;}
+.step{display:flex;align-items:center;gap:8px;}
+.step .circle{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--outline-variant);
+  color:var(--outline);background:var(--surface);flex-shrink:0;}
+.step.done .circle{background:var(--success);border-color:var(--success);color:#fff;}
+.step.active .circle{background:var(--primary-2);border-color:var(--primary-2);color:#fff;}
+.step .txt{font-size:12px;color:var(--on-surface-variant);}
+.step.active .txt{color:var(--primary-2);font-weight:600;}
+.step.done .txt{color:#0a7a53;font-weight:600;}
+.step-line{flex:1;height:2px;background:var(--outline-variant);min-width:16px;}
+.step-line.done{background:var(--success);}
+
+/* ---------- Dropzone / upload ---------- */
+.dropzone{border:2px dashed var(--outline-variant);border-radius:var(--radius-lg);
+  padding:24px;text-align:center;color:var(--on-surface-variant);background:var(--surface-low);
+  transition:border-color .15s,background .15s;cursor:pointer;}
+.dropzone:hover,.dropzone.drag{border-color:var(--primary-2);background:#eef3fb;}
+.dropzone .fname{color:var(--primary-2);font-weight:600;margin-top:8px;word-break:break-all;}
+.help-box{background:var(--surface-low);border:1px solid var(--outline-variant);
+  border-radius:var(--radius-lg);padding:16px;font-size:14px;color:var(--on-surface-variant);}
+.help-box ol{margin:8px 0 0;padding-left:20px;line-height:1.7;}
+.link-inline{color:var(--primary-2);font-weight:600;text-decoration:underline;}
+
+/* ---------- Detalhe da assinatura (modal) ---------- */
+.overlay-modal{position:fixed;inset:0;background:rgba(0,23,54,.45);display:flex;
+  align-items:flex-start;justify-content:center;padding:24px;z-index:60;overflow-y:auto;}
+.modal{background:var(--surface);border-radius:var(--radius-xl);max-width:560px;width:100%;
+  box-shadow:var(--shadow-md);margin:auto;overflow:hidden;}
+.modal .accent{height:4px;background:var(--primary-2);}
+.modal-body{padding:24px;display:flex;flex-direction:column;gap:16px;}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;}
+.modal-title{font-size:20px;font-weight:700;color:var(--primary-2);}
+
+/* ---------- Config ---------- */
+.cfg-grid{display:grid;grid-template-columns:1fr;gap:20px;}
+@media(min-width:768px){.cfg-grid{grid-template-columns:1fr 1fr;}}
+
+/* ---------- Footer ---------- */
+.footer{background:var(--surface-container-highest);border-top:1px solid var(--outline-variant);
+  padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  font-size:12px;letter-spacing:.03em;color:var(--secondary);flex-shrink:0;}
+@media(min-width:768px){.footer{padding:12px 40px;}}
+.footer .links{display:flex;gap:24px;}
+.footer a:hover{color:var(--primary-2);text-decoration:underline;}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--success);margin-right:6px;}
+
+/* ---------- Toast / overlay ---------- */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(0);
+  background:var(--primary);color:#fff;padding:14px 20px;border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);font-size:14px;z-index:80;transition:opacity .3s,transform .3s;
+  max-width:90vw;opacity:0;visibility:hidden;pointer-events:none;}
+.toast.show{opacity:1;visibility:visible;pointer-events:auto;}
+.toast.err{background:var(--error);}
+.toast.ok{background:#0a7a53;}
+.overlay{position:fixed;inset:0;background:rgba(247,249,251,.75);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;z-index:90;color:var(--primary-2);font-weight:600;}
+.spinner{width:44px;height:44px;border:4px solid var(--outline-variant);border-top-color:var(--primary-2);
+  border-radius:999px;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ---------- Scrim (mobile menu) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,23,54,.4);z-index:40;display:none;}
+@media(max-width:767px){
+  .sidebar{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:transform .25s;}
+  .sidebar.open{transform:translateX(0);box-shadow:var(--shadow-md);}
+  .scrim.open{display:block;}
+}
+.info-row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--surface-container);font-size:14px;}
+.info-row .k{color:var(--on-surface-variant);font-weight:600;}
+.info-row .v{text-align:right;color:var(--on-surface);}
+</style>
+
+</head>
+<body>
+  <div class="app">
+    <!-- ===================== Sidebar ===================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10l8-5 8 5v11M9 21v-6h6v6"/></svg>
+        </div>
+        <div style="overflow:hidden">
+          <div class="brand-title">Portal de Ofícios</div>
+          <div class="brand-sub">Cooperativa de Crédito</div>
+        </div>
+      </div>
+
+      <button class="cta" onclick="novoOficio()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Novo Ofício
+      </button>
+
+      <nav class="nav">
+        <button class="navlink active" data-tab="geracao" onclick="mostrarAba('geracao')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
+          Geração
+        </button>
+        <button class="navlink" data-tab="assinaturas" onclick="mostrarAba('assinaturas')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
+          Assinaturas
+          <span class="count hidden" id="badgePendentes">0</span>
+        </button>
+        <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
+          Arquivo Histórico
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="navlink" data-tab="config" onclick="mostrarAba('config')">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          Configurações
+        </button>
+        <a class="navlink" href="https://www.gov.br/pt-br/servicos/assinatura-eletronica" target="_blank" rel="noopener">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+          Ajuda gov.br
+        </a>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" onclick="fecharMenu()"></div>
+
+    <!-- ===================== Main ===================== -->
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="icon-btn hamburger" onclick="abrirMenu()" aria-label="Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-title">Gestão de Ofícios</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="search">
+            <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" id="buscaGlobal" placeholder="Buscar ofício..." oninput="buscaGlobalHandler(this.value)">
+          </div>
+          <button class="icon-btn" title="Configurações" onclick="mostrarAba('config')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="icon-btn" title="Usuário" id="btnUsuario">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===================== ABA: Geração ===================== -->
+<section id="aba-geracao" class="tab-panel">
+  <div class="page-head">
+    <h1 class="page-title">Geração de Ofício</h1>
+    <p class="page-sub">Preencha os dados da operação para estruturar o documento formal.</p>
+  </div>
+
+  <div class="card">
+    <div class="accent"></div>
+    <div class="card-body">
+      <form id="formOficio" class="form-grid" onsubmit="return false;">
+
+        <!-- Identificação -->
+        <h3 class="section-title">Identificação da Operação</h3>
+
+        <div class="field col-12">
+          <label class="label" for="modalidade">Modalidade (Código + Texto)</label>
+          <input class="input" id="modalidade" type="text" placeholder="Ex: 7698 - Micro Crédito PNMPO PJ - Pré">
+        </div>
+
+        <div class="field col-8">
+          <label class="label" for="associado">Associado</label>
+          <input class="input" id="associado" type="text" placeholder="Nome Completo ou Razão Social">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="cpfCnpj">CPF/CNPJ</label>
+          <input class="input" id="cpfCnpj" type="text" placeholder="000.000.000-00" oninput="mascaraCpfCnpj(this)">
+        </div>
+
+        <!-- Condições e Valores -->
+        <h3 class="section-title">Condições e Valores</h3>
+
+        <div class="field col-4">
+          <label class="label" for="valorOperacao">Valor da Operação</label>
+          <div class="input-wrap">
+            <span class="prefix">R$</span>
+            <input class="input has-prefix right" id="valorOperacao" type="text" inputmode="decimal" placeholder="0,00" oninput="mascaraMoeda(this)">
+          </div>
+        </div>
+        <div class="field col-4">
+          <label class="label" for="prazoOperacao">Prazo da Operação</label>
+          <input class="input" id="prazoOperacao" type="text" placeholder="Ex: 36 meses">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="taxaNegociada">Taxa Negociada (% a.m.)</label>
+          <div class="input-wrap">
+            <input class="input has-suffix right" id="taxaNegociada" type="text" inputmode="decimal" placeholder="0,00" oninput="mascaraTaxa(this)">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <div class="field col-6">
+          <label class="label" for="finalidade">Finalidade do Crédito</label>
+          <input class="input" id="finalidade" type="text" placeholder="Ex: Aquisição de máquinas">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="produtosAtivos">Produtos Ativos</label>
+          <input class="input" id="produtosAtivos" type="text" placeholder="Ex: Conta Corrente, Cartão, Seguros">
+        </div>
+
+        <div class="field col-12">
+          <label class="label" for="garantias">Garantias da Operação</label>
+          <textarea class="textarea" id="garantias" rows="2" placeholder="Descreva as garantias vinculadas..."></textarea>
+        </div>
+
+        <!-- Justificativa -->
+        <h3 class="section-title">Justificativa</h3>
+
+        <div class="field col-12">
+          <label class="label" for="motivoParecer">
+            Motivo da Contratação / Parecer de Defesa do Crédito
+            <a href="#" class="link-inline" style="text-transform:none;letter-spacing:0;font-weight:600;margin-left:8px;" onclick="inserirModeloParecer();return false;">inserir texto modelo</a>
+          </label>
+          <textarea class="textarea" id="motivoParecer" rows="6" placeholder="Ex: É necessária a abertura de parâmetro referente à TAXA da modalidade 7698 – MICRO CRÉDITO PNMPO PJ – PRÉ, fixando a mínima em 1,50% a.m., para viabilizar a contratação de operações destinadas ao atendimento do convênio firmado entre a cooperativa e a Prefeitura Municipal..."></textarea>
+        </div>
+
+        <!-- Signatários -->
+        <h3 class="section-title">Signatários — Assinatura gov.br (em sequência)</h3>
+
+        <div class="field col-6">
+          <label class="label" for="sig1Nome">1º Signatário — Nome</label>
+          <input class="input" id="sig1Nome" type="text" placeholder="Nome do representante">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="sig1Email">1º Signatário — E-mail</label>
+          <input class="input" id="sig1Email" type="email" placeholder="email@cooperativa.coop.br">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="sig1Cargo">1º Signatário — Cargo/Função</label>
+          <input class="input" id="sig1Cargo" type="text" placeholder="Ex: Gerente de Agência">
+        </div>
+
+        <div class="field col-6">
+          <label class="label" for="sig2Nome">2º Signatário — Nome</label>
+          <input class="input" id="sig2Nome" type="text" placeholder="Nome do representante">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="sig2Email">2º Signatário — E-mail</label>
+          <input class="input" id="sig2Email" type="email" placeholder="email@cooperativa.coop.br">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="sig2Cargo">2º Signatário — Cargo/Função</label>
+          <input class="input" id="sig2Cargo" type="text" placeholder="Ex: Diretor Executivo">
+        </div>
+
+        <!-- Ações -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="limparFormulario()">Limpar</button>
+          <button type="button" class="btn btn-primary" id="btnGerar" onclick="gerarOficio()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            Gerar Ofício e Iniciar Fluxo de Assinatura
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+        <!-- ===================== ABA: Assinaturas ===================== -->
+<section id="aba-assinaturas" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Assinaturas</h1>
+      <p class="page-sub">Ofícios aguardando assinatura eletrônica gov.br dos representantes.</p>
+    </div>
+    <button class="btn btn-ghost" onclick="carregarAssinaturas()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Atualizar
+    </button>
+  </div>
+
+  <div class="help-box" style="margin-bottom:24px;">
+    <strong style="color:var(--primary-2);">Fluxo de assinatura em duas etapas:</strong>
+    <ol>
+      <li>O <b>1º signatário</b> recebe um e-mail, baixa o PDF, assina no <a class="link-inline" href="https://assinador.iti.br/" target="_blank" rel="noopener">Assinador gov.br</a> e envia o arquivo assinado de volta.</li>
+      <li>Em seguida o <b>2º signatário</b> é notificado automaticamente e repete o processo. Ao final, o ofício é arquivado com as duas assinaturas.</li>
+    </ol>
+  </div>
+
+  <div id="listaAssinaturas" class="sign-list"></div>
+  <div id="assinaturasVazio" class="card hidden" style="margin-top:0;">
+    <div class="accent"></div>
+    <div class="empty">Nenhum ofício aguardando assinatura no momento.</div>
+  </div>
+</section>
+
+        <!-- ===================== ABA: Arquivo Histórico ===================== -->
+<section id="aba-arquivo" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Arquivo Histórico</h1>
+      <p class="page-sub">Consulta de ofícios emitidos e finalizados (2 assinaturas).</p>
+    </div>
+    <div class="filters">
+      <div class="search-box">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input type="text" id="filtroNumero" placeholder="Buscar por número..." oninput="filtrarArquivo()">
+      </div>
+      <div class="search-box">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span>
+        <input type="text" id="filtroAssociado" placeholder="Buscar por associado..." oninput="filtrarArquivo()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="accent"></div>
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:96px;">Número</th>
+            <th style="width:120px;">Data</th>
+            <th>Associado</th>
+            <th style="width:180px;">Modalidade</th>
+            <th style="width:150px;text-align:right;">Valor</th>
+            <th style="width:150px;">Status</th>
+            <th style="width:90px;text-align:center;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaArquivo">
+          <tr><td colspan="7" class="empty">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span id="arquivoContador">—</span>
+      <span style="font-size:12px;">Ordenado por número crescente</span>
+    </div>
+  </div>
+</section>
+
+        <!-- ===================== ABA: Configurações ===================== -->
+<section id="aba-config" class="tab-panel hidden">
+  <div class="page-head">
+    <h1 class="page-title">Configurações</h1>
+    <p class="page-sub">Dados institucionais usados no cabeçalho dos ofícios e valores padrão.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="accent"></div>
+    <div class="card-body">
+      <form id="formConfig" class="form-grid" onsubmit="return false;">
+        <h3 class="section-title">Identificação da Cooperativa</h3>
+
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_nome">Nome da Cooperativa</label>
+          <input class="input" id="cfg_coop_nome" type="text" placeholder="Cooperativa de Crédito ...">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_cidade">Cidade/UF (rodapé de data)</label>
+          <input class="input" id="cfg_coop_cidade" type="text" placeholder="Nova Candelária/RS">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_destinatario">Destinatário padrão</label>
+          <input class="input" id="cfg_coop_destinatario" type="text" placeholder="À Diretoria de Crédito">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_oficio_assunto_prefixo">Prefixo do assunto</label>
+          <input class="input" id="cfg_oficio_assunto_prefixo" type="text" placeholder="Abertura de Parâmetro">
+        </div>
+
+        <h3 class="section-title">Signatários Padrão (opcional)</h3>
+        <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
+          Preenchidos automaticamente ao abrir um novo ofício. Podem ser alterados por ofício.
+        </p>
+
+        <div class="field col-6">
+          <label class="label" for="cfg_sig1_nome_padrao">1º Signatário — Nome</label>
+          <input class="input" id="cfg_sig1_nome_padrao" type="text">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_sig1_email_padrao">1º Signatário — E-mail</label>
+          <input class="input" id="cfg_sig1_email_padrao" type="email">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="cfg_sig1_cargo_padrao">1º Signatário — Cargo</label>
+          <input class="input" id="cfg_sig1_cargo_padrao" type="text">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_sig2_nome_padrao">2º Signatário — Nome</label>
+          <input class="input" id="cfg_sig2_nome_padrao" type="text">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_sig2_email_padrao">2º Signatário — E-mail</label>
+          <input class="input" id="cfg_sig2_email_padrao" type="email">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="cfg_sig2_cargo_padrao">2º Signatário — Cargo</label>
+          <input class="input" id="cfg_sig2_cargo_padrao" type="text">
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" onclick="salvarConfig()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            Salvar Configurações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent"></div>
+    <div class="card-body">
+      <h3 style="color:var(--primary-2);font-size:18px;font-weight:600;margin-bottom:12px;">Informações do Sistema</h3>
+      <div class="info-row"><span class="k">Usuário conectado</span><span class="v" id="infoUsuario">—</span></div>
+      <div class="info-row"><span class="k">URL do Web App</span><span class="v" id="infoUrl" style="word-break:break-all;">—</span></div>
+      <div class="info-row"><span class="k">Total de ofícios</span><span class="v" id="infoTotal">—</span></div>
+      <div class="info-row" style="border-bottom:none;"><span class="k">Finalizados</span><span class="v" id="infoFinalizados">—</span></div>
+    </div>
+  </div>
+</section>
+
+      </main>
+
+      <footer class="footer">
+        <div><span class="status-dot"></span><span id="footerStatus">Conectado ao Google Apps Script</span></div>
+        <div class="links">
+          <a href="#" onclick="mostrarAba('config');return false;">Configurações</a>
+          <a href="https://assinador.iti.br/" target="_blank" rel="noopener">Assinador gov.br</a>
+          <a href="https://www.gov.br/pt-br/servicos/assinatura-eletronica" target="_blank" rel="noopener">Manuais GOV</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal de assinatura -->
+  <div id="modalAssinatura" class="overlay-modal hidden"></div>
+
+  <!-- Toast + overlay -->
+  <div id="toast" class="toast"></div>
+  <div id="overlay" class="overlay hidden"><div class="spinner"></div><span id="overlayMsg">Processando...</span></div>
+
+  <script>
+    var INITIAL_PARAMS = <?!= INITIAL_PARAMS ?>;
+  </script>
+  <script>
+/* =========================================================================
+   Portal de Ofícios — lógica do cliente
+   ========================================================================= */
+
+var STATUS = {
+  AGUARDA_1: 'AGUARDANDO_ASSINATURA_1',
+  AGUARDA_2: 'AGUARDANDO_ASSINATURA_2',
+  FINALIZADO: 'FINALIZADO',
+  CANCELADO: 'CANCELADO'
+};
+
+var estado = { usuario: '', urlWebApp: '', config: {}, contadores: {} };
+var arquivoCache = [];
+var assinaturasCache = [];
+var modalCtx = { numero: null, token: null, base64: null, filename: null };
+
+/* ---------- Ponte com o servidor (Promise) ---------- */
+function gs(fnName) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    runner[fnName].apply(runner, args);
+  });
+}
+
+/* ---------- Inicialização ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  overlay(true, 'Carregando...');
+  gs('getEstadoInicial').then(function (e) {
+    estado = e || estado;
+    aplicarEstadoInicial();
+    overlay(false);
+    tratarDeepLink();
+  }).catch(function (err) {
+    overlay(false);
+    toast('Falha ao carregar: ' + err, 'err');
+  });
+});
+
+function aplicarEstadoInicial() {
+  document.getElementById('infoUsuario').textContent = estado.usuario || '—';
+  document.getElementById('infoUrl').textContent = estado.urlWebApp || '—';
+  atualizarBadges(estado.contadores || {});
+  aplicarSignatariosPadrao();
+}
+
+function tratarDeepLink() {
+  var p = (typeof INITIAL_PARAMS === 'object' && INITIAL_PARAMS) ? INITIAL_PARAMS : {};
+  if (p.page === 'assinatura' && p.numero && p.token) {
+    mostrarAba('assinaturas');
+    abrirAssinaturaPorToken(p.numero, p.token);
+  } else {
+    mostrarAba('geracao');
+  }
+}
+
+/* ---------- Navegação entre abas ---------- */
+function mostrarAba(nome) {
+  var paineis = document.querySelectorAll('.tab-panel');
+  for (var i = 0; i < paineis.length; i++) paineis[i].classList.add('hidden');
+  var alvo = document.getElementById('aba-' + nome);
+  if (alvo) alvo.classList.remove('hidden');
+
+  var links = document.querySelectorAll('.navlink[data-tab]');
+  for (var j = 0; j < links.length; j++) {
+    links[j].classList.toggle('active', links[j].getAttribute('data-tab') === nome);
+  }
+  fecharMenu();
+
+  if (nome === 'assinaturas') carregarAssinaturas();
+  else if (nome === 'arquivo') carregarArquivo();
+  else if (nome === 'config') carregarConfig();
+}
+
+function novoOficio() {
+  mostrarAba('geracao');
+  limparFormulario();
+  aplicarSignatariosPadrao();
+}
+
+function abrirMenu() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('scrim').classList.add('open');
+}
+function fecharMenu() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('scrim').classList.remove('open');
+}
+
+/* ---------- Badges / contadores ---------- */
+function atualizarBadges(c) {
+  var badge = document.getElementById('badgePendentes');
+  var n = Number(c.pendentes || 0);
+  badge.textContent = n;
+  badge.classList.toggle('hidden', n === 0);
+  document.getElementById('infoTotal').textContent = c.total != null ? c.total : '—';
+  document.getElementById('infoFinalizados').textContent = c.finalizados != null ? c.finalizados : '—';
+}
+function refreshBadges() {
+  gs('contarPorStatus').then(atualizarBadges).catch(function () {});
+}
+
+/* ==========================================================================
+   ABA GERAÇÃO
+   ========================================================================== */
+function aplicarSignatariosPadrao() {
+  var c = estado.config || {};
+  setSeVazio('sig1Nome', c.sig1_nome_padrao);
+  setSeVazio('sig1Email', c.sig1_email_padrao);
+  setSeVazio('sig1Cargo', c.sig1_cargo_padrao);
+  setSeVazio('sig2Nome', c.sig2_nome_padrao);
+  setSeVazio('sig2Email', c.sig2_email_padrao);
+  setSeVazio('sig2Cargo', c.sig2_cargo_padrao);
+}
+function setSeVazio(id, valor) {
+  var el = document.getElementById(id);
+  if (el && !el.value && valor) el.value = valor;
+}
+
+function inserirModeloParecer() {
+  var modalidade = val('modalidade') || '[MODALIDADE]';
+  var taxa = val('taxaNegociada') || '[TAXA]';
+  var cidade = (estado.config && estado.config.coop_cidade) ? estado.config.coop_cidade : '[CIDADE]';
+  var texto = 'É necessária a abertura de parâmetro referente à TAXA da modalidade ' + modalidade +
+    ', fixando a mínima em ' + taxa + '% a.m., para viabilizar a contratação de operações destinadas ' +
+    'ao atendimento do convênio firmado entre a cooperativa e a Prefeitura Municipal de ' + cidade +
+    ', conforme Termo de Credenciamento anexo, em conformidade com a negociação conduzida pela agência ' +
+    'e autorizada pela Direção da cooperativa.';
+  document.getElementById('motivoParecer').value = texto;
+}
+
+function coletarFormulario() {
+  return {
+    modalidade: val('modalidade'),
+    associado: val('associado'),
+    cpfCnpj: val('cpfCnpj'),
+    valorOperacao: parseMoeda(val('valorOperacao')),
+    prazoOperacao: val('prazoOperacao'),
+    taxaNegociada: parseTaxa(val('taxaNegociada')),
+    finalidade: val('finalidade'),
+    produtosAtivos: val('produtosAtivos'),
+    garantias: val('garantias'),
+    motivoParecer: val('motivoParecer'),
+    sig1Nome: val('sig1Nome'),
+    sig1Email: val('sig1Email'),
+    sig1Cargo: val('sig1Cargo'),
+    sig2Nome: val('sig2Nome'),
+    sig2Email: val('sig2Email'),
+    sig2Cargo: val('sig2Cargo')
+  };
+}
+
+function gerarOficio() {
+  var dados = coletarFormulario();
+  var faltando = [];
+  if (!dados.modalidade) faltando.push('Modalidade');
+  if (!dados.associado) faltando.push('Associado');
+  if (!dados.cpfCnpj) faltando.push('CPF/CNPJ');
+  if (!dados.valorOperacao) faltando.push('Valor da Operação');
+  if (!dados.sig1Nome || !dados.sig1Email) faltando.push('1º Signatário (nome e e-mail)');
+  if (!dados.sig2Nome || !dados.sig2Email) faltando.push('2º Signatário (nome e e-mail)');
+  if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
+
+  var btn = document.getElementById('btnGerar');
+  btn.disabled = true;
+  overlay(true, 'Gerando ofício e PDF...');
+  gs('criarOficio', dados).then(function (r) {
+    overlay(false); btn.disabled = false;
+    if (!r.ok) { toast(r.mensagem || 'Erro ao gerar.', 'err'); return; }
+    toast(r.mensagem, 'ok');
+    limparFormulario();
+    aplicarSignatariosPadrao();
+    refreshBadges();
+    mostrarAba('assinaturas');
+  }).catch(function (err) {
+    overlay(false); btn.disabled = false;
+    toast('Erro: ' + err, 'err');
+  });
+}
+
+function limparFormulario() {
+  var ids = ['modalidade','associado','cpfCnpj','valorOperacao','prazoOperacao','taxaNegociada',
+    'finalidade','produtosAtivos','garantias','motivoParecer',
+    'sig1Nome','sig1Email','sig1Cargo','sig2Nome','sig2Email','sig2Cargo'];
+  ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+/* ==========================================================================
+   ABA ASSINATURAS
+   ========================================================================== */
+function carregarAssinaturas() {
+  var lista = document.getElementById('listaAssinaturas');
+  lista.innerHTML = '<div class="sign-meta" style="padding:8px;">Carregando...</div>';
+  gs('listarOficios', 'pendentes').then(function (dados) {
+    assinaturasCache = dados || [];
+    renderAssinaturas(assinaturasCache);
+    atualizarBadges({ pendentes: assinaturasCache.length,
+      total: (estado.contadores || {}).total, finalizados: (estado.contadores || {}).finalizados });
+    refreshBadges();
+  }).catch(function (err) {
+    lista.innerHTML = '<div class="sign-meta" style="padding:8px;color:var(--error)">Erro: ' + esc(err) + '</div>';
+  });
+}
+
+function renderAssinaturas(lista) {
+  var box = document.getElementById('listaAssinaturas');
+  var vazio = document.getElementById('assinaturasVazio');
+  if (!lista.length) {
+    box.innerHTML = '';
+    vazio.classList.remove('hidden');
+    return;
+  }
+  vazio.classList.add('hidden');
+  box.innerHTML = lista.map(cardAssinatura).join('');
+}
+
+function cardAssinatura(o) {
+  var ordem = proximaOrdemDe(o.status);
+  var signerNome = ordem === 1 ? o.sig1Nome : o.sig2Nome;
+  var signerEmail = ordem === 1 ? o.sig1Email : o.sig2Email;
+  var topClass = ordem === 1 ? 'a1' : 'a2';
+  return '' +
+  '<div class="sign-card">' +
+    '<div class="top ' + topClass + '"></div>' +
+    '<div class="sign-card-body">' +
+      '<div class="sign-head">' +
+        '<div>' +
+          '<div class="sign-num">Nº ' + esc(o.numeroFormatado) + '</div>' +
+          '<div class="sign-assoc">' + esc(o.associado) + '</div>' +
+          '<div class="sign-meta">' + esc(o.modalidade) + '</div>' +
+        '</div>' +
+        pill(o.status, o.statusLabel) +
+      '</div>' +
+      '<div class="sign-meta mono">' + esc(o.valorFormatado) + ' · Criado em ' + formatarData(o.dataCriacao) + '</div>' +
+      stepper(o.status) +
+      '<div class="sign-meta">Pendente com: <b>' + esc(signerNome || '—') + '</b> · ' + esc(signerEmail || '') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">' +
+        '<button class="btn btn-primary" onclick="abrirModalAssinatura(' + o.numero + ')">Registrar assinatura</button>' +
+        '<button class="btn btn-ghost" onclick="reenviarEmail(' + o.numero + ')">Reenviar e-mail</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function proximaOrdemDe(status) {
+  if (status === STATUS.AGUARDA_1) return 1;
+  if (status === STATUS.AGUARDA_2) return 2;
+  return 0;
+}
+
+function stepper(status) {
+  var s1 = (status === STATUS.AGUARDA_1) ? 'active' : 'done';
+  var s2 = (status === STATUS.FINALIZADO) ? 'done' : (status === STATUS.AGUARDA_2 ? 'active' : '');
+  var s3 = (status === STATUS.FINALIZADO) ? 'done' : '';
+  var l1 = (s1 === 'done') ? 'done' : '';
+  var l2 = (s2 === 'done') ? 'done' : '';
+  function node(cls, txt, icon) {
+    return '<div class="step ' + cls + '"><span class="circle">' + icon + '</span><span class="txt">' + txt + '</span></div>';
+  }
+  var chk = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  return '<div class="stepper">' +
+    node(s1, '1ª assinatura', s1 === 'done' ? chk : '1') +
+    '<span class="step-line ' + l1 + '"></span>' +
+    node(s2, '2ª assinatura', s2 === 'done' ? chk : '2') +
+    '<span class="step-line ' + l2 + '"></span>' +
+    node(s3, 'Concluído', s3 === 'done' ? chk : '3') +
+  '</div>';
+}
+
+function pill(status, label) {
+  var cls = status === STATUS.FINALIZADO ? 'finalizado' : (status === STATUS.CANCELADO ? 'cancelado' : 'aguarda');
+  return '<span class="pill ' + cls + '"><span class="dot"></span>' + esc(label || status) + '</span>';
+}
+
+function abrirModalAssinatura(numero) {
+  var o = null;
+  for (var i = 0; i < assinaturasCache.length; i++) {
+    if (Number(assinaturasCache[i].numero) === Number(numero)) { o = assinaturasCache[i]; break; }
+  }
+  if (!o) { toast('Ofício não encontrado na lista.', 'err'); return; }
+  abrirModalComOficio(o);
+}
+
+function abrirAssinaturaPorToken(numero, token) {
+  overlay(true, 'Abrindo protocolo...');
+  gs('obterParaAssinatura', numero, token).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Não foi possível abrir.', 'err'); return; }
+    abrirModalComOficio(r.oficio);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function abrirModalComOficio(o) {
+  modalCtx = { numero: o.numero, token: o.token, base64: null, filename: null };
+  var ordem = proximaOrdemDe(o.status);
+  var signerNome = ordem === 1 ? o.sig1Nome : o.sig2Nome;
+  var assinadorUrl = (estado.config && estado.config.gov_assinador_url) || 'https://assinador.iti.br/';
+
+  var conteudoFinalizado = '' +
+    '<div class="pill finalizado" style="align-self:flex-start;"><span class="dot"></span>Finalizado</div>' +
+    '<p>Este ofício já possui as duas assinaturas. Você pode baixá-lo no Arquivo Histórico.</p>';
+
+  var conteudoFluxo = '' +
+    '<div class="sign-meta">Assinatura pendente: <b>' + esc(signerNome || '—') + '</b> (' + ordem + 'º signatário)</div>' +
+    '<div class="help-box">' +
+      '<b style="color:var(--primary-2)">Passo 1 —</b> Baixe o PDF atual do ofício.' +
+      '<div style="margin-top:10px;"><button class="btn btn-ghost" onclick="baixarParaAssinar()">' + iconDownload() + ' Baixar PDF</button></div>' +
+    '</div>' +
+    '<div class="help-box">' +
+      '<b style="color:var(--primary-2)">Passo 2 —</b> Assine o PDF baixado no portal gov.br com sua conta.' +
+      '<div style="margin-top:10px;"><a class="btn btn-ghost" href="' + assinadorUrl + '" target="_blank" rel="noopener">' + iconExternal() + ' Abrir Assinador gov.br</a></div>' +
+    '</div>' +
+    '<div class="help-box">' +
+      '<b style="color:var(--primary-2)">Passo 3 —</b> Envie o PDF já assinado.' +
+      '<label class="dropzone" id="dropzone" style="margin-top:10px;display:block;">' +
+        iconUpload() +
+        '<div>Clique para selecionar o PDF assinado</div>' +
+        '<div class="fname" id="dropFname"></div>' +
+        '<input type="file" accept="application/pdf" style="display:none;" onchange="lerArquivoAssinado(this)">' +
+      '</label>' +
+      '<div style="margin-top:12px;text-align:right;">' +
+        '<button class="btn btn-primary" id="btnEnviarAssinatura" disabled onclick="enviarAssinatura()">Enviar assinatura</button>' +
+      '</div>' +
+    '</div>';
+
+  var html = '' +
+  '<div class="modal">' +
+    '<div class="accent"></div>' +
+    '<div class="modal-body">' +
+      '<div class="modal-head">' +
+        '<div class="modal-title">Assinatura — Ofício Nº ' + esc(o.numeroFormatado) + '</div>' +
+        '<button class="icon-btn" onclick="fecharModal()" aria-label="Fechar">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+      '</div>' +
+      stepper(o.status) +
+      '<div class="info-row"><span class="k">Associado</span><span class="v">' + esc(o.associado) + '</span></div>' +
+      '<div class="info-row"><span class="k">Modalidade</span><span class="v">' + esc(o.modalidade) + '</span></div>' +
+      '<div class="info-row"><span class="k">Valor</span><span class="v mono">' + esc(o.valorFormatado) + '</span></div>' +
+      (ordem === 0 ? conteudoFinalizado : conteudoFluxo) +
+    '</div>' +
+  '</div>';
+
+  var modal = document.getElementById('modalAssinatura');
+  modal.innerHTML = html;
+  modal.classList.remove('hidden');
+  modal.onclick = function (ev) { if (ev.target === modal) fecharModal(); };
+}
+
+function fecharModal() {
+  var modal = document.getElementById('modalAssinatura');
+  modal.classList.add('hidden');
+  modal.innerHTML = '';
+}
+
+function baixarParaAssinar() {
+  overlay(true, 'Baixando PDF...');
+  gs('obterPdfParaAssinar', modalCtx.numero, modalCtx.token).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function lerArquivoAssinado(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  if (file.type && file.type.indexOf('pdf') === -1) { toast('Envie um arquivo PDF.', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var dataUrl = reader.result;
+    modalCtx.base64 = String(dataUrl).split(',')[1] || '';
+    modalCtx.filename = file.name;
+    var fn = document.getElementById('dropFname');
+    if (fn) fn.textContent = file.name;
+    var btn = document.getElementById('btnEnviarAssinatura');
+    if (btn) btn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function enviarAssinatura() {
+  if (!modalCtx.base64) { toast('Selecione o PDF assinado.', 'err'); return; }
+  var btn = document.getElementById('btnEnviarAssinatura');
+  if (btn) btn.disabled = true;
+  overlay(true, 'Registrando assinatura...');
+  gs('registrarAssinatura', {
+    numero: modalCtx.numero, token: modalCtx.token,
+    base64: modalCtx.base64, filename: modalCtx.filename
+  }).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao registrar.', 'err'); if (btn) btn.disabled = false; return; }
+    toast(r.mensagem, 'ok');
+    fecharModal();
+    carregarAssinaturas();
+    refreshBadges();
+  }).catch(function (err) {
+    overlay(false); if (btn) btn.disabled = false; toast('Erro: ' + err, 'err');
+  });
+}
+
+function reenviarEmail(numero) {
+  overlay(true, 'Reenviando e-mail...');
+  gs('reenviarNotificacao', numero).then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   ABA ARQUIVO HISTÓRICO
+   ========================================================================== */
+function carregarArquivo() {
+  var tbody = document.getElementById('tabelaArquivo');
+  tbody.innerHTML = '<tr><td colspan="7" class="empty">Carregando...</td></tr>';
+  gs('listarOficios', 'finalizados').then(function (dados) {
+    arquivoCache = dados || [];
+    filtrarArquivo();
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty" style="color:var(--error)">Erro: ' + esc(err) + '</td></tr>';
+  });
+}
+
+function filtrarArquivo() {
+  var fn = (document.getElementById('filtroNumero').value || '').toLowerCase().trim();
+  var fa = (document.getElementById('filtroAssociado').value || '').toLowerCase().trim();
+  var lista = arquivoCache.filter(function (o) {
+    var okN = !fn || String(o.numeroFormatado).toLowerCase().indexOf(fn) > -1 || String(o.numero).indexOf(fn) > -1;
+    var okA = !fa || String(o.associado).toLowerCase().indexOf(fa) > -1;
+    return okN && okA;
+  });
+  renderArquivo(lista);
+}
+
+function renderArquivo(lista) {
+  var tbody = document.getElementById('tabelaArquivo');
+  var contador = document.getElementById('arquivoContador');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Nenhum ofício finalizado encontrado.</td></tr>';
+    contador.textContent = '0 registros';
+    return;
+  }
+  tbody.innerHTML = lista.map(function (o) {
+    return '<tr>' +
+      '<td class="num">Nº ' + esc(o.numeroFormatado) + '</td>' +
+      '<td>' + formatarData(o.dataAssinatura2 || o.dataCriacao) + '</td>' +
+      '<td>' + esc(o.associado) + '</td>' +
+      '<td>' + esc(o.modalidade) + '</td>' +
+      '<td class="val">' + esc(o.valorFormatado) + '</td>' +
+      '<td>' + pill(o.status, o.statusLabel) + '</td>' +
+      '<td class="center">' +
+        '<button class="icon-btn" title="Baixar PDF assinado" onclick="baixarFinal(' + o.numero + ')">' + iconDownload() + '</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  contador.textContent = lista.length + ' de ' + arquivoCache.length + ' registro(s)';
+}
+
+function baixarFinal(numero) {
+  overlay(true, 'Baixando PDF...');
+  gs('baixarPdf', numero, 'assinado').then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function buscaGlobalHandler(v) {
+  if (!v) return;
+  if (!document.getElementById('aba-arquivo') || document.getElementById('aba-arquivo').classList.contains('hidden')) {
+    mostrarAba('arquivo');
+  }
+  var alvo = document.getElementById('filtroAssociado');
+  if (alvo) { alvo.value = v; filtrarArquivo(); }
+}
+
+/* ==========================================================================
+   ABA CONFIGURAÇÕES
+   ========================================================================== */
+function carregarConfig() {
+  var c = estado.config || {};
+  ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
+   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
+   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'].forEach(function (k) {
+    var el = document.getElementById('cfg_' + k);
+    if (el) el.value = c[k] || '';
+  });
+}
+
+function salvarConfig() {
+  var novas = {};
+  ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto_prefixo',
+   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
+   'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'].forEach(function (k) {
+    var el = document.getElementById('cfg_' + k);
+    if (el) novas[k] = el.value;
+  });
+  overlay(true, 'Salvando...');
+  gs('salvarConfiguracoes', novas).then(function (c) {
+    overlay(false);
+    estado.config = c;
+    toast('Configurações salvas.', 'ok');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   Utilidades
+   ========================================================================== */
+function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function formatarData(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return esc(iso);
+  var dd = ('0' + d.getDate()).slice(-2);
+  var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+  return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+function parseMoeda(str) {
+  if (!str) return 0;
+  var s = String(str).replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '');
+  var n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+function parseTaxa(str) {
+  if (!str) return 0;
+  var n = parseFloat(String(str).replace(/\./g, '').replace(',', '.'));
+  return isNaN(n) ? 0 : n;
+}
+
+function mascaraMoeda(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (!v) { el.value = ''; return; }
+  el.value = (parseInt(v, 10) / 100)
+    .toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function mascaraTaxa(el) {
+  var v = el.value.replace(/[^\d,]/g, '');
+  var partes = v.split(',');
+  if (partes.length > 2) v = partes[0] + ',' + partes.slice(1).join('');
+  el.value = v;
+}
+function mascaraCpfCnpj(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (v.length <= 11) {
+    v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  } else {
+    v = v.substring(0, 14);
+    v = v.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+         .replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+  }
+  el.value = v;
+}
+
+function downloadBase64(base64, filename, mime) {
+  try {
+    var bin = atob(base64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], { type: mime || 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename || 'oficio.pdf';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  } catch (e) {
+    toast('Não foi possível baixar o arquivo.', 'err');
+  }
+}
+
+var _toastTimer = null;
+function toast(msg, tipo) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function () { t.className = 'toast'; }, 4500);
+}
+function overlay(mostrar, msg) {
+  var o = document.getElementById('overlay');
+  if (msg) document.getElementById('overlayMsg').textContent = msg;
+  o.classList.toggle('hidden', !mostrar);
+}
+
+/* ---------- Ícones inline ---------- */
+function iconDownload() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>'; }
+function iconUpload() { return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>'; }
+function iconExternal() { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>'; }
+</script>
+
+</body>
+</html>
