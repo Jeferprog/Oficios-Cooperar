@@ -135,6 +135,7 @@ function localizarLinhaRdr_(id) {
  * Cria um novo RDR, gera o documento e envia e-mail ao signatário.
  */
 function criarRdr(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -184,6 +185,7 @@ function criarRdr(dados) {
  * Lista RDRs. filtro: 'pendentes' | 'finalizados' | 'todos' (padrão)
  */
 function listarRdrs(filtro) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return []; }
   var aba = getAbaRdr_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];

@@ -102,6 +102,8 @@ function proximoNumero_() {
  * @return {Object} resultado { ok, numero, numeroFormatado, mensagem }.
  */
 function criarOficio(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_I, CFG_USUARIOS.PERFIS.PERFIL_II,
+    CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   var erros = validarDadosOficio_(dados);
   if (erros.length) {
     return { ok: false, mensagem: 'Verifique os campos:\n- ' + erros.join('\n- ') };
@@ -217,6 +219,7 @@ function ehEmailValido_(e) {
  * @return {Object[]} ofícios decorados, em ordem crescente de número.
  */
 function listarOficios(filtro) {
+  try { verificarAcesso_(null); } catch (e) { return []; }
   var aba = getAbaOficios_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];

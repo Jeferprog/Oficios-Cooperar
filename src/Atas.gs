@@ -139,6 +139,8 @@ function localizarLinhaAta_(id) {
  *        opcionalmente pdfBase64/pdfNome para anexar o PDF, e concluir=true).
  */
 function salvarAta(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_II, CFG_USUARIOS.PERFIS.PERFIL_III,
+    CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   dados = dados || {};
   var erros = validarAta_(dados);
   if (erros.length) return { ok: false, mensagem: 'Verifique:\n- ' + erros.join('\n- ') };
@@ -232,6 +234,8 @@ function salvarPdfAta_(registro, base64, nome) {
  * Consulta
  * ------------------------------------------------------------------ */
 function listarAtas(filtro) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_II, CFG_USUARIOS.PERFIS.PERFIL_III,
+    CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return []; }
   var aba = getAbaAtas_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];

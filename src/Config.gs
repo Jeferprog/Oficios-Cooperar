@@ -138,6 +138,7 @@ function getConfiguracoes() {
  * @param {Object} novas pares chave/valor a atualizar.
  */
 function salvarConfiguracoes(novas) {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
   var aba = getPlanilha_().getSheetByName(CFG.ABA_CONFIG);
   var valores = aba.getDataRange().getValues();
   var mapaLinha = {};

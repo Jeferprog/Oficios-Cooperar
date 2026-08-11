@@ -10,7 +10,7 @@ var STATUS = {
   CANCELADO: 'CANCELADO'
 };
 
-var estado = { usuario: '', urlWebApp: '', config: {}, contadores: {} };
+var estado = { usuario: '', urlWebApp: '', config: {}, contadores: {}, perfil: '', modulosPermitidos: [], abasExtras: [] };
 var arquivoCache = [];
 var assinaturasCache = [];
 var modalCtx = { numero: null, token: null, base64: null, filename: null };
@@ -47,6 +47,63 @@ function aplicarEstadoInicial() {
   aplicarSignatariosPadrao();
   aplicarSignatariosPadraoRdr();
   atualizarBadgeRdr();
+  aplicarControleAcesso();
+}
+
+/* ---------- Controle de acesso (cliente) ---------- */
+var PERFIL_NEGADO = 'NEGADO';
+
+function aplicarControleAcesso() {
+  var perfil = estado.perfil || PERFIL_NEGADO;
+  var mods = estado.modulosPermitidos || [];
+  var extras = estado.abasExtras || [];
+
+  // Acesso negado: exibe tela de bloqueio e para tudo
+  if (perfil === PERFIL_NEGADO) {
+    exibirTelaAcessoNegado();
+    return;
+  }
+
+  // Esconde botões de módulo que o perfil não pode ver
+  var todosMods = ['oficios', 'atas', 'ouvidoria'];
+  todosMods.forEach(function (m) {
+    var btn = document.querySelector('.mod-btn[data-modulo="' + m + '"]');
+    if (btn) btn.classList.toggle('hidden', mods.indexOf(m) === -1);
+  });
+
+  // Navlink de Configurações: só Admin
+  var navConfig = document.querySelector('.navlink[data-tab="config"]');
+  if (navConfig) navConfig.classList.toggle('hidden', extras.indexOf('config') === -1);
+
+  // Navlink de gestão de usuários (dentro de config): só Admin
+  var navUsuarios = document.querySelector('.navlink[data-tab="usuarios"]');
+  if (navUsuarios) navUsuarios.classList.toggle('hidden', extras.indexOf('config') === -1);
+
+  // Define o primeiro módulo permitido como inicial
+  if (mods.length) {
+    // tratarDeepLink já chamou mostrarAba — se o módulo inicial não é permitido, redireciona
+    if (mods.indexOf(moduloAtual) === -1) {
+      mostrarModulo(mods[0]);
+    }
+  }
+}
+
+function exibirTelaAcessoNegado() {
+  // Esconde toda a aplicação e mostra overlay de acesso negado
+  var app = document.querySelector('.app');
+  if (app) app.style.display = 'none';
+  var el = document.createElement('div');
+  el.id = 'telaAcessoNegado';
+  el.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;' +
+    'background:var(--bg);flex-direction:column;gap:16px;text-align:center;padding:32px;';
+  el.innerHTML =
+    '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/>' +
+    '</svg>' +
+    '<h2 style="font-size:24px;font-weight:700;color:var(--on-surface)">Acesso não autorizado</h2>' +
+    '<p style="color:var(--on-surface-variant);max-width:400px;">Seu e-mail <b>' + esc(estado.usuario) + '</b> ' +
+    'não está cadastrado no sistema. Solicite ao administrador que adicione seu acesso na aba Configurações.</p>';
+  document.body.appendChild(el);
 }
 
 function tratarDeepLink() {
@@ -556,6 +613,10 @@ function carregarConfig() {
     if (el) el.value = (c[k] === undefined || c[k] === null) ? '' : c[k];
   });
   atualizarLogoPreview('cabecalho');
+  // Gestão de usuários: só carrega se o painel estiver visível (Admin)
+  if ((estado.abasExtras || []).indexOf('config') > -1) {
+    carregarUsuarios();
+  }
 }
 
 function salvarConfig() {
@@ -860,6 +921,100 @@ function excluirAtaUi(id) {
     overlay(false);
     toast(r.mensagem, r.ok ? 'ok' : 'err');
     carregarAtas();
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   GESTÃO DE USUÁRIOS (Admin)
+   ========================================================================== */
+var usuariosCache = [];
+
+var PERFIS_LABELS = {
+  PERFIL_I:   'Perfil I — Ofícios',
+  PERFIL_II:  'Perfil II — Ofícios e Atas',
+  PERFIL_III: 'Perfil III — Todos os módulos',
+  ADMIN:      'Admin — Todos + Configurações'
+};
+
+function carregarUsuarios() {
+  var tbody = document.getElementById('tabelaUsuarios');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="4" class="empty">Carregando...</td></tr>';
+  gs('listarUsuarios').then(function (lista) {
+    usuariosCache = lista || [];
+    renderUsuarios(usuariosCache);
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty" style="color:var(--error)">Erro: ' + esc(err) + '</td></tr>';
+  });
+}
+
+function renderUsuarios(lista) {
+  var tbody = document.getElementById('tabelaUsuarios');
+  if (!tbody) return;
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">Nenhum usuário cadastrado. Adicione abaixo.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = lista.map(function (u, idx) {
+    var optsHtml = Object.keys(PERFIS_LABELS).map(function (p) {
+      return '<option value="' + p + '"' + (u.perfil === p ? ' selected' : '') + '>' + PERFIS_LABELS[p] + '</option>';
+    }).join('');
+    return '<tr data-idx="' + idx + '">' +
+      '<td><input class="input" style="min-width:220px;" value="' + esc(u.email) + '" onchange="editarUsuarioCampo(' + idx + ',\'email\',this.value)"></td>' +
+      '<td><input class="input" style="min-width:160px;" value="' + esc(u.nome) + '" onchange="editarUsuarioCampo(' + idx + ',\'nome\',this.value)"></td>' +
+      '<td><select class="input" onchange="editarUsuarioCampo(' + idx + ',\'perfil\',this.value)">' + optsHtml + '</select></td>' +
+      '<td class="center" style="white-space:nowrap;">' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">' +
+          '<input type="checkbox"' + (u.ativo ? ' checked' : '') + ' onchange="editarUsuarioCampo(' + idx + ',\'ativo\',this.checked)">' +
+          'Ativo' +
+        '</label>' +
+        '&nbsp;' +
+        '<button class="icon-btn" title="Remover" onclick="removerUsuario(' + idx + ')">' + iconTrash() + '</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function editarUsuarioCampo(idx, campo, valor) {
+  if (usuariosCache[idx]) usuariosCache[idx][campo] = valor;
+}
+
+function adicionarUsuario() {
+  usuariosCache.push({ email: '', perfil: 'PERFIL_I', nome: '', ativo: true });
+  renderUsuarios(usuariosCache);
+  // foca no último campo de email
+  var rows = document.querySelectorAll('#tabelaUsuarios tr');
+  var ultima = rows[rows.length - 1];
+  if (ultima) { var inp = ultima.querySelector('input'); if (inp) inp.focus(); }
+}
+
+function removerUsuario(idx) {
+  usuariosCache.splice(idx, 1);
+  renderUsuarios(usuariosCache);
+}
+
+function salvarUsuariosUi() {
+  // Relê os inputs da tabela para capturar o estado atual
+  var tbody = document.getElementById('tabelaUsuarios');
+  if (!tbody) return;
+  var rows = tbody.querySelectorAll('tr[data-idx]');
+  var lista = [];
+  rows.forEach(function (tr) {
+    var ins = tr.querySelectorAll('input, select');
+    lista.push({
+      email:  (ins[0] ? ins[0].value.trim() : ''),
+      nome:   (ins[1] ? ins[1].value.trim() : ''),
+      perfil: (ins[2] ? ins[2].value : 'PERFIL_I'),
+      ativo:  (ins[3] ? ins[3].checked : true)
+    });
+  });
+  lista = lista.filter(function (u) { return u.email; });
+  if (!lista.length && !confirm('A lista está vazia. Isso pode bloquear o acesso de todos. Continuar?')) return;
+  overlay(true, 'Salvando usuários...');
+  gs('salvarUsuarios', lista).then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+    if (r.ok) carregarUsuarios();
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 

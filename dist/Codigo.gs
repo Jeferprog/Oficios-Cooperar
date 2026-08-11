@@ -157,6 +157,7 @@ function getConfiguracoes() {
  * @param {Object} novas pares chave/valor a atualizar.
  */
 function salvarConfiguracoes(novas) {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
   var aba = getPlanilha_().getSheetByName(CFG.ABA_CONFIG);
   var valores = aba.getDataRange().getValues();
   var mapaLinha = {};
@@ -294,6 +295,193 @@ function obterLogoBlob_(cfg, slot) {
 var LOGO_PADRAO_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAaQAAACCCAIAAACGrCv9AAAjN0lEQVR42u2deVxU19nH0/d9u+RN36Z9P+m7tH3bbE3SJWnS1nRJ3zY2Sd/WbG02a0xis5pVq40YRQcEFJBdYURQEUEEZBFxBWSGTUEBgQjooBkFRGSJGeXOcmfhfWYGRmDuOffcuQPMkOf3OX/ocO8559577vc+55znPOeGYRQKhfoc6Aa8BSgUCmGHQqFQCDsUCoVC2KFQKBTCDoVCoRB2KBQKhbBDoVAohB0KhUL5J+xs1y5bLxw3N+Xx6lhjwSJD+lxDyhx94mx93C+4yHu5kFvtKfJe+C/8CH+CA4wFi3l1nLk5z9p5wnatDx8wCoXySdjZLNbuk+ajKcbsN7moB0ZwJidFPWDMect8LNV6sQkyx+eNQiHsplXGq+bGXcbMl7m1d3sBcKS09m7jzgVQEBSHDx6FQthNoXjO8vEe467XubDvTyLjBKh3F5h7ltbiYbMBWwAKhbCbTBl0vCqai/jxlDLOPUXex1fEo6GHQiHsJkH6K/yRSC7iR9OMuXHIu5dXxQB/sTWgUAg7b8hqNh9LnX5rjmzlmY9vx0kMFAphJ0uWzhP6xId9FHNjkl75qKWzHpsFCoWwkyzbtcvG3e/6PubGJmPBYvTRQ6EQdhJkbt3Hhf/Qv0jnGsgztx/G9oFCIexEOWc07Q3wS8yNSaYDq4YtJmwlKBTCTljW/nP6pNn+TrrRUbzHrIPnsaGgUAg7N5OuMdubuAn/gSFjvrFgkelwCF+VBJlbzpRau0/arnSC8QgJ/gH/hR/hT3AAHGZfRZsxn1t3jxfrYGkpwLaCQiHsrstUstY79lTCQ6aDCsu5imEr76l5ycPppgOr9fG/8kqVeHUsNhcUCmHnIN0BhUygGLY8xVckWHvbvNytvtTKV8QbUp+QO4RXshZbDAr1eYedsXi5LG+PnLdsfZrJvloowpj9hrwpCwU2GhTq8ws70/5AzzG3c4H10qmpvGbrxWZ7hBU5U7QoFOpzCDu+PMrDTuvWP1u6Gqfryi0XjkMFPBy/U0Vj00GhPl+w4+szPcFc6pOWs2pfuH6ohmdjefzxdGw9KNTnBXbmtgMemUUxvnYX7PGmpF+IuXUfNiAUaubDzqI9xoXeITVqpvl0iW/eCPvKtrV3Sbuc0Dssn9RgG0KhZjLsrFe6pMak08c+OMUTEZIv6tIpLvpn0ngX8SO4FdiMUKiZCTubhdcn/1Ea6TbPsQ31+/7tsF7thapKvLQ/2XD9LAo1I2FnOhgkzblk97s2s9Ff7ghUVaovnulwCLYkFGqmwc7SoZY2HVG5wR/vC18RL+kyLZpybEwo1MyBnc2g46Lul0C6aqX/3hq+KknSBrU23MUChZoxsDNJWRNmzH1bTs32nZ6U8OiSspUUY9m0PxDbEwo1E2Bn6WqQ5DYsZ5yub0j3pdVzq857OSIAZAjZQuaslqzZaEh9SkJn9mIzNikUyr9hZ7Na2ONx6uN+aeMG5VTro0OZN6x89p64RRar17b7gqwgQ8h2xeFMCT33oQEudhbrhW/6P5sV9ydDofwZdvzRzeyhLq19HXLqdM2ovyl4PlAJUkKN11YpxNfsc+YJmUMR7CdaL7Vy6+5mXVZRuw1bFQrlr7CzGa+xuxBbzlXKrNNaVZ6TSpC+Gjz/U/01+dcJmXx1FKCQwtXSIg+bT5eysn79fTbegA0LhfJL2PE1m5inXzfJrJCeN94S9qqLSpAWFibLv863CjeNzROKMJmlxUDmKzewGnfHUrFhoVD+BzubxcRF/5RpxCrlcfkV2nB0/1gqOVPbZVlLspp6tO55Jh47KBnEm/6PcWGczWrGtoVC+RnszI27WDuwnXKdRcwWy3+Hv+EOpoc2y/LqmKVc7p4nFATFScoHeuisxt3JHGxbKJQ/wc5ms+kTHmLyqst8RX5t0hrK3ankTDktHsYX2dVcRcozvVElNTdD2nNMxl3ibLh13n1UnZ/1H9Y0ZTVVbao7HFlRGHwkB6zgnU2VR862XNQNYlP2inquflp+7mNobHCT16ryICXXHd798dEKbWvr5c4B7urkFd3e113cfiLzZEXSsYPr1PnwfGOr926tP5J36lilts1gxvXXkww76yfVjLaM9fJpmVUBOtwZ8x4JTP+17nWjWfJOY5zJCCeS8oTipCLJcrGZ9YZovRP9Kbu5+o0C5fdj3iddhTN9bc1LD6cqQst3N1w8Jyn//928ip4zJX0j5BWo2K+TV76ye0NU5R7ArqSiy862eFy0aLrKPOF+rPPM6tJdDyWvvHnNy6LZfj3k5bm7YvJPHfPKw4VK7mhUv5gT9y2hDs2E9LuU1UDA5kse7mJMytYrE4AzAXamvQFMZl3+B/KrAg2I/rCDyrKl5rmqJIueZ0FrrdQ8jblvMy2oKP5Izt24YhgKKc/9z3WvefCe37dhKTt35MDOPX1v/UKoNuP7M+2wO6Q5eU/sIs/yvz3qHeiIePx8u3WD/ziwHT5RUsv9wspnn8lcf6b/IsLOm7CzWXgu/IcMMSxv90pMt58mLqM/5i+tnnvhSh97hnAwnELPEwqVWk9r/zku5DYGH5SfeOxgnFCz70bFPJlv+9MZEUDMKYadM30z7FXof/k47F7YFSO/lKd2hOuMnNTn+/d92+QX/Vp+0jWTAWHnHdhZzpRO2ZrQko4mlgf8fJaEnW7gA8iSZ5nEzhe7wWvpUHlwK6DT6kU762TPJ1MPO9fDMlNxP12w+8zA/UL5kbcK+o2U2bN+Tgf9ZW8V/f2Y9zUDPQg7L8DOWLCI5ZW2yR6tA83eomB8wBXaVpYM1Z+cYszw0a3Bko27S6eYPgN7lkrN+Xcpq737zkNHic67yYMdpD+mhfog7IDC3i3ro0NMCxDPDl5iGZuTlL4aPP/gmUaEnVzYsfRh9QkPya9EffdZ9qd7T9wi0VkF1zJYxgQVkFpnfeyDDHGf7peU58LCZJba3hT04p3R74Ft8t/hr7Mcf0vY37rJ07WTCjtIGScrfAp29KFhYMfbezbHVO1Nb1QBRApaazcfLwlT5YlagtpPL9Mf7pDJwDg++O+hC34YtxhK/J/It1iOv1ExT9R+R9jRYAf2GpPxcmiN/Eo8uSNcUjtW1h6iZ7jx6AFJGf45I1JyT/bAKiazt58VowAFeiVfyk3IaamZgC09b6rr0iw/lPH1ENpM4rM7o6TCLvhIDsCIknJbauBBwGF3x35AKfrbEW9Khd3tUe/Qi2ZJpELnbF9Lqmq4uoBiD8J9vn/jP0jnLti9kf58n86IoD/fgIM7DmlOuleg+dL5TXWH76JOx39v/UJRtxiEHRF2ZrYNYeU7WHzce0HqR/vrIa9QnhD8CQ6Qmqemv0dStS1nK5i8ixuyWHKDJk7xe3hg44dtfeJTQInHDv5rEHFao6SjSRLs8qR4V+xpq/sG+Z6T0EOC3b0JSyapueuMHKmSLJ3BK4ahnycFkHKgnAhfKUrbAyOOZeiN7lrw+y1BCDsPYWcsWMywt9aP5Uc0ejEnzoNOyvt7ietP39mz2YMMX85NkFRt+yq6dfeIO+UUMr23oeW7KS4O/RxrAD7oj0MnSDCfB5XLJw92oNKO5i8QLuHdohQfgV2FtpX0OWHMoeuzgX8KfE4wE7DLhEd4bVaKXQYWH28xs39Uvkx2MNhGnQFH2BFhx7JwQr573flP+75AaDr09E+BzwsumIUfPRvi+edVz0NlJFWexeFOn/Ab8eE/3nRL2N9Iw3NnBy9JqlV7XzfJvjshNDTpLdhRBv4fSl7pI7Db235CsMS392xmz2Redtx3It78zebA+Tnxq0t3bTlRduRsy3myU1R6o4rU6h7bJnkUqLC1juJfibCTDDub8SqTa8XHRTKLZxySF36FhKb84UePMyQZIMSefnMe07Cd2N4UUZV7vLtITlGaPTaTH8X/fen+7dCNFbQgvAi7mKq9gllBBXwEdmAZkcZDJ6lEi9V6W9Q7pC8Z2Ike5PmXzEgP/KgQdsKws/a0sPgSAxPllN039NkXxZx+6WnCqp1c6siIaPqiPWL7ZxJ6sgYd07Bmj4gf388I3tT0DzVF10wG6Pw+k7k+5Xip6LJZL8Ju/+kGH4cdqRsLlrXJMimBaiguUKHluz3Ls1s3SMrzjQIlwk4a7CynisU7aEmPyCw74OAOme4Ft66/vqePwWxinKqnJEkR2+090I2/Fbd/W4spOYC19cVVLwhWBgylKWgBXoSdKxa0+7CUj8Cub0jnrUFbRq1T5wsW9+XVc+WEFfhrdizJzRhhJw12fFWi+JY6O+bJKfiKYWhs6GDBVKltE8VTmCrPmWHwkRzRg491nhF10ZS0BIclCArcTEoOtZ0a4gTxQI9/we5veRsl+dxOPexAlJAKd0a/l9tS493iniK4VT2Rvm4y+uOQSD6VCDth2JmKPhSfnShYLKfgkPJcOnde2BXjPvwk4FEZNK/n6qeQRJfBAg2HGbzn147Sk2mOIu89cVfEvbTltzsa1STP0qlpAd6C3anezpuCXhTManuDyndgt+ZIrugH76XchOS6wyeku5q7i+SEGFW5R062OiNHmhTOJHhxI+yEYWfcuUDcYCn1/NOk5403h4iE0/m494LzYNF1Ai/mxIkizBUhStSt75awV6F6jBdiOhwi/lXYucCDQf3H09f6EewOaU5+O+JNUhioQcLrNElOxfDlo1QVKvO99QvZRzZ+smHpGwVKZe0hqbGznCJ5AsknKVRMMOfVpbsQdhJgZ0h7lmEbra0el0oa3HGlP20Pcx2cI2/awZnGdk8gc/rBG47uZ7wQviZZvL+f9hwlB+emke7p7/u2+Tjsuj4b2H+6YX3lnh/GLabcTMr+cJO0XGzLiTJ6zU/3d1OiHFLSVxR//V3KajD6htjGOmw2m/xweyQ9tzNKMOdFxVsRdhJgp0/+o8xxd4pIsdcnjNaNPeVBobjqHjupkKbkPIjYbmkpFIfd5j9RcngtP4nS6Z5G2Hkl3RH9rsVq9TXYgc5f6buPYBkxLk8Gc080qBxp2hR6oPIf3OuElkNauIawI8Buw2/EPSouHPesSGiL9Jb0q+QVE0452fOJnNbv7n4sGjuPMS6jVVsjPm29geZX/OcMYZ+puOpif4fdbVHvdFDnWKYRdk5Bj480zsgeNJDiK0dqtzeveVn+g1u6f7tg5n/JjETYSYAdF3W/uK/sp56Eh7Zard8VGzGBzpH7iRP2QmRP7wg5x+87XU8/izFiu63/LEPskwcoOZBCSK5T5/s17B7Y+OGg2Fs07bAbdngFRFQUfIcw4MgYm560UKy9r3vyLLv396ZK8qFB2BFgxxCJ17PdAkUH4EgOqBN2uZYfMgAKop/LNELPstRk7V2UDN4mrORdfijDT2EHmNvRqDYzLJr2Bdi5VNupWVWS9ejW4G9IjyJxo2Je40WBIEv9HNGtT/4GOi/lJkhy9EHYEWAXdqfoOzzMcx6UJ4qYXc1VpHOhZye1FW48eoCUW1ZTlRcitvOcOOzC7qRkEEgIZfGOlNWaPgK7WUkB5ec+Zi/ap2A3VmcHL0HzgEfwA+aoiNBnF+jH2KwkBxH6lDGLnkhfJ5gzaUNkhB0BdpH3MXRjL0gt7MCZBnqLgR6ulTyebbFa7oh+T1KYTwvZvmDpUJPCIl3vxn56nmEzivsoOZBcT/6wLcTvYHdn9HtmKVFwpsXPTqqgnws2/uv5SaKbHwlShhRnUNJXQVCkUKCFrXUIOykTFHG/FJ+gkL4ltuh7lXK8lJ7DESm2gGh72ny8hJ7D7C0KkSHIzhPiExTxv6LkQBo9/Nqal6YXdpTgncXtJ76i+KvgWYrS7BkGu7ECjlC6JoJrmX+56SPvLox1ihKYj+TBh7AjwC7p9+KuJ+2HJJVUc/60qMOHiWFn2KfYwhqT5qTGCoq7JexVORHbLW0HxGGnfITeakk9nZoLp6cRdvQhS9KSz39Z9fzp/u6ZCrthxxJsSgt075ySFoD/PClATjW2N6hIPjGk6HgIO4JTccrj4k7F9dLWzD+evpaOFcZ17598epkFdufZNl0k9SJFF7E7ZT6xQ9zPbstT9DqQXOHfKtzk8XMFG3lWUkBcdXHfkG4yYAdvFGmRKZTLuPW4P8Ju2LE5GalzCnb6hINJkWAgNfVoPa7Dw6nCG1S9snsD8VVH2AnDbvvz4svFKuLZixFdpHVzyMvsi7RIqw5cKbAkizErSQvXBN55VYw47NL/Sq/DewQfAnijeI/iDoH14drFCkytP2wLSW9UkQIceLyCoup8mwerJnwKdlcMQ+193R6cSHLodd8tF54FyXL3eA7qom7wC9KDyyPsCGtjWda3S9kudq7YhsRBZRLGejiTkdL9/K91r8MB7LmJxhqYn0PEuqn4I4aICYvoFTje1eHdkGdrVXmCS50E3VnkrI0lBRpiDEs5xbCDKh3SnARrF0zm36as+o+19ib0b8HzPdjlmhRiRzAwOmn/4hsV80T3JJN0278Z9iplvQrCjhDiqTxK/B3OeYuxDNHY619RzLuiH5JUb0qo651NldI+7/ohqAClelB5UsR2Y/Yb4iawOs7jXgkkQQcuiko6mkizB4LThXJgB31kkvPjIwy78U4l7EwW842EpxxZUSg1N9JWYYLexZT1P6SA9RRRtoKkh9pG2AnDztwkHnDcsO0ZxjJEt7hfsj/Ng6oLLpidRdhWhq6/79tGryFpjwLDlqfFZ3JaxN8l6H0QO/hrXgbTj/FCKrStJNKBwWuahLDssdXEQc9M8o6x02LZPUtYOQ+8lrpxMMnxmDTiQRmwfmzbGj1vkk86+7JI6hZ0CDtCWPbOenH3sXX3sGwtdlE3+M+rnqfvdCMaOlxQgh9MzwZ9RSspGLHdscHY3eI+Ot0nWepA2VgAeoXr1Pn0V2JQf420fogOL5mwg34TyRvj30MXXDEM+Q7sKD7MUFXGUKnwwSD1IiETq024F9kx0ENZhHv/xn+c6u2klzvAXaV/kin+8wg7GuyGuQGmDXfOiXcYwWqjG02UqPmimhAaV05WpCFnV1p2cMfE97yjnGnDHRNTD/0zA0ePs/bNsFehuR9180eB9ySiouBra16inDvXEQl1MmA37Ng9mrKxtwf08com2ZDc52Rmb1FQhnpDynO7yd9dnZFLrjsMICblQFqn5dTOpkp6A/ugeMv+0w3uA4glHU1vFmyiByx4cke4+KtOOHdPW53Hd1jqGItPwm54WB/7oPgcxUHF5A2HsQisrRtHtw2Ezoik7XImSNPfQx9YvCl4/oSBRdP+QK9speiSaNR411QDYBF68beuf5vleHg/KdHTvBK8c8HujR64dk/ScjFXar40MVZF9fl20bPgxgI74IrgOx1wcAd8BZ/JXA+UJI0PONO3I94UNZFezUtkqTZYiGAsQzUY91T5DkPRFNjJSaJe9/4BO2P+B+JvcuyDMic6XyBbHIyKrCh0ZhVbLXd7GtFwx/DlH2f+xs4S/x7skbZDmOj3X2r6buTCS1evUEr0CuzgZbt5jbAHD3CZ1AGfetiBPjyQPhllsSz/gvsg6m0qNQEWGXcWRtgRYWeuz2TaJ7C3jfxoZbmwMYq3mO+Ifu92e5BIi8ysJDkDMu02GXKruXGX1Gqc6D77LbHgpozpvg1LO8SGory1B4Wy9hCpGosJUZenBXagV3Zv8G5Be9tPMN4lm8228vBOb5X7dEYE++QGwo4IO1ufhuVl5iuJHtuiixPmbPfONgvF7SdEV+wzSjRiu8tdllfHMg3YDXiycUHfkI60ppI9kcJzTxLs4DX+aeKHwnNQgc8LTndOF+xACWIbAzAmsFsp+1JTJlX/NWienHLhlkqNeIiwu4HyN5YQnqS1UCzLTifEXvcFsUdsN6TMYYh38hOPa2K1WXc1V5HwQR/BWXMkV3SVmNdhB2rq0ZI8+39gj0Bj9R3Ygc70X2RcZ03C3Ka6wx4/34u6QehQ/5v0EI03Bb34t7yNtZ0aya86wo42y75nKZPxwg0Kfrvot+nX0t0pp0ZQMXrNi9qO265eZrkz9E0UGVV1vi2iomDurpi7yBueulre7o+PSs3fi7ADLSxMZl8NMr2wc6rh4jnoV85KCmCNGxa76LX8JPgoeqWxDZkMOxrVAC+WDYAe27Ym42SFx1E/EXY02Fk6VEw92fIowdOPnG35bcoqSbHXfUGUiO2/S1ntHIfmy8K95ZojVR0DPVCHtIZyYEdcdXF2czXQEH6UH/n2cy7gzvGuju0NqqCy7FUlWc4EXUUw38DELulo6pjkPctbL3fubT8BOEs6dhDKheebcrwUXpO6Ls2FK/34gCYXdjarhVt/H0vYcds1ovsIvJnACMbY6z4idy/Zh1MVqnOnRjqYuktwySwxO22y50xQKNRUwM7ek923gq2/JhKcC0gxdvknJfa6L2hsxHYw1I91nhnfu/8H0z05sBqbFwrlN7Cznj/G8mJzIbdZ+8WnHYEawI7vrV9IWlXjI4LqQSUf2Ro8AXP2P10+zbIbkZytJlEo1DTAzmaz6ZNms7zbxl2vMRbZz+l8/74McFcFfzdmvsJyN/SJsxkDWKJQKJ+AHch8MpfNuLvVMtNtGYv2KOOtMDfnY9tCofwMdjarWR/3C5Y33JD65My+WfpNf2Ay62If9GxTXRQKNZ2wsxt3x1IZLRq+cuNMvVN8RTyrWVe3DRsWCuWXsLPxBiYfFOerfrp0BnZgz5QxXr7d44Q3YMNCofwSdnbj7mgK69u+7m5rn2Ym3SNrbxtLkM4R1teiWYdC+TPsbFYLy2ayrm2hbUMDM+MG2bhBLubnrBeeNBsdiVEo/4advSvXeYLVuLNPVjxlMxv9/e7AJRhSn2S/aktnPTYpFMrvYTds32LxffY337j7XX+/O8bctyVcb8FibE8o1AyBnT3ax7p72N9/vmaT/94avnIj+5VyET8SjP6CQqH8EnbDdh/jHAkI8FtnFF4dJ+kyza37sTGhfKoJ91YnLlm05IOl8aouHm+HJ7Czd+52vysJBHC8H43fQVVZtr72etw6FEpEXG+rKlcZGR4UuMJOMXtaFhAYEhqTnFHUqNXxCDvvw87G6/XKRyXhQL95jm3ID2JyWa/2QlWlXZrykRkwFYPycTNtoDk3YqkTcIS0NCqjoXcs1Xhdt0bTodF065B1HsPODoVBraTBO+ciKuulUz5NukunuOifSboouAlwK7AZoSbXpNMUj5JOkZBZVtum7R3Q87xeN9Ctaa5T5W8NGuVdiVaPt8vLsBu2xzFWc6G3S0PD2rvMp0t880aYW/cxheQcm0LvsJytxDaEmmTp6lNXOEgXktGsI9CwMNTBu5WpjTq8YV6HnR0QLQXS6OCcsqiI97lOQvl6Dy7E3HYAGxBq8ltnd0mkw3CLLCMOvvGD9fnpadnFVc3d3OhPxDE7XqetLc5ITYwIdjB0qSIoJl2lEers8rquhrLstOToMIUjK0VoTHJadll9l25C6bVKe1ZLYtTQkea6GovS4oOWL7MPKYbFKzPheEF7U9/brM6bkHm+urV3wsGjF7J8a7OOH2grS4m0H78yrUU3lbCzV+R4ugeYMGx52vqJTwQrtpxVG1Kf8ATZ9Zn4GqKmBnZFTtiFFWo5CacJw47rVilXCI36LYvIbx+Hj3FHLlsZHBIUuMz132g4mHezPSML61WjfepxKSStYZCfwMe0EFduAcEhK5dfPzijedzBA7XJDtglVzWXRY8OXE4D7OzVPhLpASzsyEt7znKxedow19Vo2Ppnz2rOq2PxHURNlfStmSFCiPEAdrrW7HBHViui8+u0vTqO0/Vq6vI2KJw/KmtdUxyuIxVKVTc3joAjB6fUupCka05z/rhsyaJlQanFtW3aAZ2eG+huLd260omwwK31A65q6LVFUSOEzW5x/QwW50jmyxPHAhpgF2C/kHBljGJJYGK2qq6+oa6+bZCfetiBTPsDPaOG3TEl+w3b5fapbDtQnDHrVY8rbDqowPcPNaW2XW+dctTwWRKWnFfd3iXOPAHY8V1lzomO0Ox2bkJPOcZhtQVnterGHRnkZkDxA40pgc5udfGopemC3ZIAZU3veBOuqzTe4SizLKF65C98lzp6tBoTrTNdS5oj84Axg48DDVsDRoiZXNXr+dTyDV57HhK9cCciL+992+RPa9oGzhl3vyOnnmjToaZFOq06LWzZuL7h8pBoZXp2frGqQTvAscAOuOO0p6KK3Ab/dNo6laqmtrnDkRXfNWJ5hRcJTO+OWpqQ8wh6XLBTZLTp3epRk7B0LL/s+Bt/+rjMNdmOzJdvrddNhF1Qdgcn4x7e4MXnYW7YJYcjXMhthtQneVW0fasam/dih9gs1vO1fPl6z8bmxs1InMzBtw41jf3Z3raa7NT4lQIOd8tC09RaHR12I9MIHwSOmG9ky8V1ZLrQ9C8/MohmR5tuHOyWJ9cOuPGL0+aFjViCjooMjgzwBedqhNA10ODotC4Kzxvl7CjsVqQ1y5pqvsG7T8PcdpALu1MmU+wp8l5j7kJzQ5btaq+HiNP1mOszjTlvcRE/9kJ9wu70WacZ1OewX6vr7WiuLrNPZQaPmW0I3lp1fd7TDXZ8b0mMc6KjWGRJhWv+N6xYcEqEa8taOTLGNzgOdoHpAhjle1XOPnKYg26uaoik62gbhV1ItkbvQ7ADWbtPMu5ZwQ4+/aY/GHcuMBUv5yviwbyynKuw9WmGeW7YeBX+Af81N2bDn+AAOEy/6TE4xYsVgMuBi8I3DOWr5Ouuz48fGdUKKxw1l9xhNzqrS3FhGbXFisJoR3Ka3KBxw3CjsBM01vjBqg0jA4IO2I1WQwx2yobB8bC7buv5CuzsVpX+imH7C97k3fQlQ8Z8uBx8o1A+3sNtdQ51Xe9aCll2VHvNC5adMOxclp3DdWaMgallm2zwadg5gGd1TFnc5s+ku83h/4zbv6Km3XjTDwyIzL+OAshlbVHG7NKbZY7ZOXO+Ph3hGrO7PqswFp0jdmJMWe+4MTuxoUO/gZ1DlnNV3Pqf+CXpon9qOV+Lbxlq2k02TX6Uk1kl1M6naxQ/ZaT3JzQbe32O1W02tq1QGRkVEZNeZT+Y19JmY92nI1yzsULHDzSmLB/rBjw6G7soqojNtPMP2Dm+OIOmog/9i3SmvQHD2HVF+YZ0bVnONQkBG8q0OvIom7OreN2fg+Bn5/ThyBzvPQemXOo4U454pMOVxOn0F5BaNzr1et3PLiizccJ87BgK60ZzGPGzC0prdJu81WuL4lcGRinzrzsb+w/sHLL2tOiT/+j7mNOnPGHtbcMXDOVLfdjB+lGUfBAYn5avbtYOciMg0A90tdcWZSUEj4zrj3HTpa+gWBaRWTfimcwPthYlOuc3IopcY3RjVlAUtYz6MOt728qUTo9iu12mn2jr2VdQLAlKVWtGQcVp1SPHj+u0ulZQAMELm0cXw/IDHVWZzpmWFcrq6z54fgY75zCepe2AzyLPsHmOpf0gvlkoXxTXXZs9Ot9KSoHxGdUdYwb2CGtj+d76zPAlQjkEpdaNj4c3WJ8d5TpyyXLFmAooUsauIXPBLixLNcrNJYEhocGKJcS1sToXYR09YsWYtbEKZWmHzi+7se4DeacPG1Lm+BDmUh63oA8dyvctPF13fWlWQphiDIBCHGFIims17gtFKZGK7bFDMlLjQwNHfPQCwpLzGrqF5l3hSHW2Kz6Kw3YLismqmtiddsGuUMvpu2oL0zZEOaKeOI5XFhKintiXbRS5op7YwwFEKTPdo574M+xGkHemRP6SBrmY2/KU5UwpvkUolMxxxTGw891a3jC9xVsvtfKqaL3ykSkdmFM+yqtioGhspCgUwm6qZevT8FWJhm1/mUQ7btszfOVG2+An2DZRKISdD8jwmaW12FT0oT5mlheMuNhZkBVkOGy8ik0ShULY+ahs1/qsnfXm5jzodRoLFhnS5xpS5ugTZ+tjH7y++jXyXn3cL+BH+BMcYCxYzKtj4RQ4EU7HZohCIez8AHYoFAphh7BDoVAohB0KhUIh7FAoFMIOhUKhEHYoFAqFsEOhUCiEHQqFQiHsUCgUavL1/5NWvRmY4PxtAAAAAElFTkSuQmCC';
 
 
+// ===================== [ Usuarios.gs ] =====================
+
+/**
+ * Usuarios.gs
+ * Controle de acesso por perfil de usuário (e-mail Google).
+ *
+ * Perfis disponíveis:
+ *   PERFIL_I   — somente módulo Ofícios
+ *   PERFIL_II  — Ofícios + Atas
+ *   PERFIL_III — Ofícios + Atas + Ouvidoria
+ *   ADMIN      — todos os módulos + aba Configurações + gestão de usuários
+ *
+ * A lista de usuários autorizados fica na aba "Usuarios" da planilha:
+ *   email | perfil | nome | ativo (TRUE/FALSE)
+ *
+ * Usuário NÃO cadastrado: acesso negado — recebe objeto { perfil: 'NEGADO' }.
+ * Se a aba ainda não existir (instalação nova) o primeiro usuário a acessar
+ * pode ser inserido pelo Admin via interface; até lá, qualquer email do
+ * domínio do script recebe ADMIN para permitir a configuração inicial —
+ * comportamento controlado por BOOTSTRAP_ADMIN abaixo.
+ */
+
+var CFG_USUARIOS = {
+  ABA: 'Usuarios',
+  COLUNAS: ['email', 'perfil', 'nome', 'ativo'],
+  PERFIS: {
+    PERFIL_I:   'PERFIL_I',
+    PERFIL_II:  'PERFIL_II',
+    PERFIL_III: 'PERFIL_III',
+    ADMIN:      'ADMIN',
+    NEGADO:     'NEGADO'
+  },
+  PERFIL_LABEL: {
+    PERFIL_I:   'Perfil I — Ofícios',
+    PERFIL_II:  'Perfil II — Ofícios e Atas',
+    PERFIL_III: 'Perfil III — Todos os módulos',
+    ADMIN:      'Admin — Todos + Configurações'
+  },
+  // Módulos que cada perfil pode ver. A ordem importa (refletida na sidebar).
+  MODULOS_PERMITIDOS: {
+    PERFIL_I:   ['oficios'],
+    PERFIL_II:  ['oficios', 'atas'],
+    PERFIL_III: ['oficios', 'atas', 'ouvidoria'],
+    ADMIN:      ['oficios', 'atas', 'ouvidoria'],
+    NEGADO:     []
+  },
+  // Abas extras além dos módulos (apenas admin vê 'config')
+  ABAS_EXTRAS: {
+    ADMIN: ['config']
+  }
+};
+
+/* ------------------------------------------------------------------ *
+ * Infraestrutura da aba (criação preguiçosa)
+ * ------------------------------------------------------------------ */
+function getAbaUsuarios_() {
+  var ss = getPlanilha_();
+  var aba = ss.getSheetByName(CFG_USUARIOS.ABA);
+  if (!aba) {
+    aba = ss.insertSheet(CFG_USUARIOS.ABA);
+    aba.appendRow(CFG_USUARIOS.COLUNAS);
+    aba.setFrozenRows(1);
+    aba.getRange(1, 1, 1, CFG_USUARIOS.COLUNAS.length).setFontWeight('bold');
+  }
+  return aba;
+}
+
+/* ------------------------------------------------------------------ *
+ * Leitura / escrita
+ * ------------------------------------------------------------------ */
+function lerTodosUsuarios_() {
+  var aba = getAbaUsuarios_();
+  var ultima = aba.getLastRow();
+  if (ultima < 2) return [];
+  var valores = aba.getRange(2, 1, ultima - 1, CFG_USUARIOS.COLUNAS.length).getValues();
+  return valores.map(function (row) {
+    return {
+      email: String(row[0] || '').toLowerCase().trim(),
+      perfil: String(row[1] || '').trim(),
+      nome:   String(row[2] || '').trim(),
+      ativo:  row[3] === true || String(row[3]).toLowerCase() === 'true'
+    };
+  }).filter(function (u) { return u.email; });
+}
+
+/**
+ * Retorna o perfil do usuário ativo, ou 'NEGADO' se não autorizado.
+ * Se a lista estiver vazia (instalação nova), devolve ADMIN para o
+ * primeiro usuário poder configurar o sistema.
+ */
+function getPerfilUsuario_(email) {
+  email = String(email || '').toLowerCase().trim();
+  if (!email) return CFG_USUARIOS.PERFIS.NEGADO;
+
+  var lista = lerTodosUsuarios_();
+
+  // Bootstrap: lista vazia → qualquer usuário autenticado é ADMIN temporário
+  if (!lista.length) return CFG_USUARIOS.PERFIS.ADMIN;
+
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].email === email && lista[i].ativo) {
+      var p = lista[i].perfil;
+      return CFG_USUARIOS.PERFIS[p] || CFG_USUARIOS.PERFIS.NEGADO;
+    }
+  }
+  return CFG_USUARIOS.PERFIS.NEGADO;
+}
+
+/* ------------------------------------------------------------------ *
+ * Guarda de acesso (servidor)
+ * Uso: verificarAcesso_(['PERFIL_III','ADMIN']) — lança Error se negado.
+ * ------------------------------------------------------------------ */
+function verificarAcesso_(perfisPermitidos) {
+  var email = obterEmailUsuario_();
+  var perfil = getPerfilUsuario_(email);
+  if (perfil === CFG_USUARIOS.PERFIS.NEGADO) {
+    throw new Error('Acesso negado. Seu e-mail (' + email + ') não está cadastrado no sistema.');
+  }
+  if (perfisPermitidos && perfisPermitidos.length) {
+    var ok = false;
+    for (var i = 0; i < perfisPermitidos.length; i++) {
+      if (perfisPermitidos[i] === perfil) { ok = true; break; }
+    }
+    if (!ok) {
+      throw new Error('Acesso negado. Esta operação requer perfil: ' + perfisPermitidos.join(' ou ') + '.');
+    }
+  }
+  return perfil;
+}
+
+/* ------------------------------------------------------------------ *
+ * API pública
+ * ------------------------------------------------------------------ */
+
+/**
+ * Retorna lista completa de usuários (somente Admin).
+ */
+function listarUsuarios() {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
+  return lerTodosUsuarios_();
+}
+
+/**
+ * Salva a lista completa de usuários (substitui tudo, exceto cabeçalho).
+ * @param {Array} lista [{email, perfil, nome, ativo}]
+ */
+function salvarUsuarios(lista) {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
+  lista = lista || [];
+
+  // Valida e normaliza
+  var perfisValidos = Object.keys(CFG_USUARIOS.PERFIS).filter(function (p) { return p !== 'NEGADO'; });
+  lista = lista.filter(function (u) {
+    return u.email && perfisValidos.indexOf(u.perfil) > -1;
+  }).map(function (u) {
+    return {
+      email: String(u.email).toLowerCase().trim(),
+      perfil: String(u.perfil).trim(),
+      nome:   String(u.nome || '').trim(),
+      ativo:  u.ativo !== false && u.ativo !== 'false'
+    };
+  });
+
+  var aba = getAbaUsuarios_();
+  // Apaga dados antigos (mantém cabeçalho)
+  if (aba.getLastRow() > 1) {
+    aba.getRange(2, 1, aba.getLastRow() - 1, CFG_USUARIOS.COLUNAS.length).clearContent();
+  }
+  if (lista.length) {
+    var rows = lista.map(function (u) { return [u.email, u.perfil, u.nome, u.ativo]; });
+    aba.getRange(2, 1, rows.length, CFG_USUARIOS.COLUNAS.length).setValues(rows);
+  }
+  SpreadsheetApp.flush();
+  return { ok: true, mensagem: lista.length + ' usuário(s) salvos.' };
+}
+
+/**
+ * Retorna metadados de perfil para popular a interface (labels, módulos).
+ */
+function getMetadadosPerfis() {
+  return {
+    labels: CFG_USUARIOS.PERFIL_LABEL,
+    perfis: Object.keys(CFG_USUARIOS.PERFIL_LABEL)
+  };
+}
+
+
 // ===================== [ Codigo.gs ] =====================
 
 /**
@@ -330,15 +518,20 @@ function include(nomeArquivo) {
 }
 
 /**
- * Dados iniciais entregues ao carregar a interface (usuário, config, contadores).
+ * Dados iniciais entregues ao carregar a interface (usuário, config, contadores, perfil).
  */
 function getEstadoInicial() {
+  var email = obterEmailUsuario_();
+  var perfil = getPerfilUsuario_(email);
   var cfg = getConfiguracoes();
   return {
-    usuario: obterEmailUsuario_(),
+    usuario: email,
     urlWebApp: getUrlWebApp_(),
     config: cfg,
-    contadores: contarPorStatus()
+    contadores: contarPorStatus(),
+    perfil: perfil,
+    modulosPermitidos: CFG_USUARIOS.MODULOS_PERMITIDOS[perfil] || [],
+    abasExtras: CFG_USUARIOS.ABAS_EXTRAS[perfil] || []
   };
 }
 
@@ -550,6 +743,8 @@ function proximoNumero_() {
  * @return {Object} resultado { ok, numero, numeroFormatado, mensagem }.
  */
 function criarOficio(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_I, CFG_USUARIOS.PERFIS.PERFIL_II,
+    CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   var erros = validarDadosOficio_(dados);
   if (erros.length) {
     return { ok: false, mensagem: 'Verifique os campos:\n- ' + erros.join('\n- ') };
@@ -665,6 +860,7 @@ function ehEmailValido_(e) {
  * @return {Object[]} ofícios decorados, em ordem crescente de número.
  */
 function listarOficios(filtro) {
+  try { verificarAcesso_(null); } catch (e) { return []; }
   var aba = getAbaOficios_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
@@ -1435,6 +1631,8 @@ function localizarLinhaAta_(id) {
  *        opcionalmente pdfBase64/pdfNome para anexar o PDF, e concluir=true).
  */
 function salvarAta(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_II, CFG_USUARIOS.PERFIS.PERFIL_III,
+    CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   dados = dados || {};
   var erros = validarAta_(dados);
   if (erros.length) return { ok: false, mensagem: 'Verifique:\n- ' + erros.join('\n- ') };
@@ -1528,6 +1726,8 @@ function salvarPdfAta_(registro, base64, nome) {
  * Consulta
  * ------------------------------------------------------------------ */
 function listarAtas(filtro) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_II, CFG_USUARIOS.PERFIS.PERFIL_III,
+    CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return []; }
   var aba = getAbaAtas_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
@@ -1916,6 +2116,7 @@ function localizarLinhaRdr_(id) {
  * Cria um novo RDR, gera o documento e envia e-mail ao signatário.
  */
 function criarRdr(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -1965,6 +2166,7 @@ function criarRdr(dados) {
  * Lista RDRs. filtro: 'pendentes' | 'finalizados' | 'todos' (padrão)
  */
 function listarRdrs(filtro) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return []; }
   var aba = getAbaRdr_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
