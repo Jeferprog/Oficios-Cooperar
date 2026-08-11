@@ -15,8 +15,8 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Ordem de concatenação: Config define CFG; LogoPadrao define a constante do logo.
-ORDEM_GS = ['Config.gs', 'LogoPadrao.gs', 'Codigo.gs', 'Setup.gs',
-            'Oficios.gs', 'Documento.gs', 'Assinaturas.gs', 'Email.gs', 'Atas.gs']
+ORDEM_GS = ['Config.gs', 'LogoPadrao.gs', 'Usuarios.gs', 'Codigo.gs', 'Setup.gs',
+            'Oficios.gs', 'Documento.gs', 'Assinaturas.gs', 'Email.gs', 'Atas.gs', 'Ouvidoria.gs']
 
 CABECALHO_GS = """/**
  * ============================================================================

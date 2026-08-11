@@ -32,15 +32,20 @@ function include(nomeArquivo) {
 }
 
 /**
- * Dados iniciais entregues ao carregar a interface (usuário, config, contadores).
+ * Dados iniciais entregues ao carregar a interface (usuário, config, contadores, perfil).
  */
 function getEstadoInicial() {
+  var email = obterEmailUsuario_();
+  var perfil = getPerfilUsuario_(email);
   var cfg = getConfiguracoes();
   return {
-    usuario: obterEmailUsuario_(),
+    usuario: email,
     urlWebApp: getUrlWebApp_(),
     config: cfg,
-    contadores: contarPorStatus()
+    contadores: contarPorStatus(),
+    perfil: perfil,
+    modulosPermitidos: CFG_USUARIOS.MODULOS_PERMITIDOS[perfil] || [],
+    abasExtras: CFG_USUARIOS.ABAS_EXTRAS[perfil] || []
   };
 }
 

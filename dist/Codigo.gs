@@ -111,7 +111,11 @@ var CFG = {
     coop_cnpj: '',
     coop_nire: '',
     coop_endereco: '',
-    coop_telefone: ''
+    coop_telefone: '',
+    // Signatário padrão para respostas de Ouvidoria (RDR)
+    rdr_sig_nome_padrao: '',
+    rdr_sig_email_padrao: '',
+    rdr_sig_cargo_padrao: ''
   }
 };
 
@@ -153,6 +157,7 @@ function getConfiguracoes() {
  * @param {Object} novas pares chave/valor a atualizar.
  */
 function salvarConfiguracoes(novas) {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
   var aba = getPlanilha_().getSheetByName(CFG.ABA_CONFIG);
   var valores = aba.getDataRange().getValues();
   var mapaLinha = {};
@@ -290,6 +295,193 @@ function obterLogoBlob_(cfg, slot) {
 var LOGO_PADRAO_BASE64 = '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';
 
 
+// ===================== [ Usuarios.gs ] =====================
+
+/**
+ * Usuarios.gs
+ * Controle de acesso por perfil de usuário (e-mail Google).
+ *
+ * Perfis disponíveis:
+ *   PERFIL_I   — somente módulo Ofícios
+ *   PERFIL_II  — Ofícios + Atas
+ *   PERFIL_III — Ofícios + Atas + Ouvidoria
+ *   ADMIN      — todos os módulos + aba Configurações + gestão de usuários
+ *
+ * A lista de usuários autorizados fica na aba "Usuarios" da planilha:
+ *   email | perfil | nome | ativo (TRUE/FALSE)
+ *
+ * Usuário NÃO cadastrado: acesso negado — recebe objeto { perfil: 'NEGADO' }.
+ * Se a aba ainda não existir (instalação nova) o primeiro usuário a acessar
+ * pode ser inserido pelo Admin via interface; até lá, qualquer email do
+ * domínio do script recebe ADMIN para permitir a configuração inicial —
+ * comportamento controlado por BOOTSTRAP_ADMIN abaixo.
+ */
+
+var CFG_USUARIOS = {
+  ABA: 'Usuarios',
+  COLUNAS: ['email', 'perfil', 'nome', 'ativo'],
+  PERFIS: {
+    PERFIL_I:   'PERFIL_I',
+    PERFIL_II:  'PERFIL_II',
+    PERFIL_III: 'PERFIL_III',
+    ADMIN:      'ADMIN',
+    NEGADO:     'NEGADO'
+  },
+  PERFIL_LABEL: {
+    PERFIL_I:   'Perfil I — Ofícios',
+    PERFIL_II:  'Perfil II — Ofícios e Atas',
+    PERFIL_III: 'Perfil III — Todos os módulos',
+    ADMIN:      'Admin — Todos + Configurações'
+  },
+  // Módulos que cada perfil pode ver. A ordem importa (refletida na sidebar).
+  MODULOS_PERMITIDOS: {
+    PERFIL_I:   ['oficios'],
+    PERFIL_II:  ['oficios', 'atas'],
+    PERFIL_III: ['oficios', 'atas', 'ouvidoria'],
+    ADMIN:      ['oficios', 'atas', 'ouvidoria'],
+    NEGADO:     []
+  },
+  // Abas extras além dos módulos (apenas admin vê 'config')
+  ABAS_EXTRAS: {
+    ADMIN: ['config']
+  }
+};
+
+/* ------------------------------------------------------------------ *
+ * Infraestrutura da aba (criação preguiçosa)
+ * ------------------------------------------------------------------ */
+function getAbaUsuarios_() {
+  var ss = getPlanilha_();
+  var aba = ss.getSheetByName(CFG_USUARIOS.ABA);
+  if (!aba) {
+    aba = ss.insertSheet(CFG_USUARIOS.ABA);
+    aba.appendRow(CFG_USUARIOS.COLUNAS);
+    aba.setFrozenRows(1);
+    aba.getRange(1, 1, 1, CFG_USUARIOS.COLUNAS.length).setFontWeight('bold');
+  }
+  return aba;
+}
+
+/* ------------------------------------------------------------------ *
+ * Leitura / escrita
+ * ------------------------------------------------------------------ */
+function lerTodosUsuarios_() {
+  var aba = getAbaUsuarios_();
+  var ultima = aba.getLastRow();
+  if (ultima < 2) return [];
+  var valores = aba.getRange(2, 1, ultima - 1, CFG_USUARIOS.COLUNAS.length).getValues();
+  return valores.map(function (row) {
+    return {
+      email: String(row[0] || '').toLowerCase().trim(),
+      perfil: String(row[1] || '').trim(),
+      nome:   String(row[2] || '').trim(),
+      ativo:  row[3] === true || String(row[3]).toLowerCase() === 'true'
+    };
+  }).filter(function (u) { return u.email; });
+}
+
+/**
+ * Retorna o perfil do usuário ativo, ou 'NEGADO' se não autorizado.
+ * Se a lista estiver vazia (instalação nova), devolve ADMIN para o
+ * primeiro usuário poder configurar o sistema.
+ */
+function getPerfilUsuario_(email) {
+  email = String(email || '').toLowerCase().trim();
+  if (!email) return CFG_USUARIOS.PERFIS.NEGADO;
+
+  var lista = lerTodosUsuarios_();
+
+  // Bootstrap: lista vazia → qualquer usuário autenticado é ADMIN temporário
+  if (!lista.length) return CFG_USUARIOS.PERFIS.ADMIN;
+
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].email === email && lista[i].ativo) {
+      var p = lista[i].perfil;
+      return CFG_USUARIOS.PERFIS[p] || CFG_USUARIOS.PERFIS.NEGADO;
+    }
+  }
+  return CFG_USUARIOS.PERFIS.NEGADO;
+}
+
+/* ------------------------------------------------------------------ *
+ * Guarda de acesso (servidor)
+ * Uso: verificarAcesso_(['PERFIL_III','ADMIN']) — lança Error se negado.
+ * ------------------------------------------------------------------ */
+function verificarAcesso_(perfisPermitidos) {
+  var email = obterEmailUsuario_();
+  var perfil = getPerfilUsuario_(email);
+  if (perfil === CFG_USUARIOS.PERFIS.NEGADO) {
+    throw new Error('Acesso negado. Seu e-mail (' + email + ') não está cadastrado no sistema.');
+  }
+  if (perfisPermitidos && perfisPermitidos.length) {
+    var ok = false;
+    for (var i = 0; i < perfisPermitidos.length; i++) {
+      if (perfisPermitidos[i] === perfil) { ok = true; break; }
+    }
+    if (!ok) {
+      throw new Error('Acesso negado. Esta operação requer perfil: ' + perfisPermitidos.join(' ou ') + '.');
+    }
+  }
+  return perfil;
+}
+
+/* ------------------------------------------------------------------ *
+ * API pública
+ * ------------------------------------------------------------------ */
+
+/**
+ * Retorna lista completa de usuários (somente Admin).
+ */
+function listarUsuarios() {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
+  return lerTodosUsuarios_();
+}
+
+/**
+ * Salva a lista completa de usuários (substitui tudo, exceto cabeçalho).
+ * @param {Array} lista [{email, perfil, nome, ativo}]
+ */
+function salvarUsuarios(lista) {
+  verificarAcesso_([CFG_USUARIOS.PERFIS.ADMIN]);
+  lista = lista || [];
+
+  // Valida e normaliza
+  var perfisValidos = Object.keys(CFG_USUARIOS.PERFIS).filter(function (p) { return p !== 'NEGADO'; });
+  lista = lista.filter(function (u) {
+    return u.email && perfisValidos.indexOf(u.perfil) > -1;
+  }).map(function (u) {
+    return {
+      email: String(u.email).toLowerCase().trim(),
+      perfil: String(u.perfil).trim(),
+      nome:   String(u.nome || '').trim(),
+      ativo:  u.ativo !== false && u.ativo !== 'false'
+    };
+  });
+
+  var aba = getAbaUsuarios_();
+  // Apaga dados antigos (mantém cabeçalho)
+  if (aba.getLastRow() > 1) {
+    aba.getRange(2, 1, aba.getLastRow() - 1, CFG_USUARIOS.COLUNAS.length).clearContent();
+  }
+  if (lista.length) {
+    var rows = lista.map(function (u) { return [u.email, u.perfil, u.nome, u.ativo]; });
+    aba.getRange(2, 1, rows.length, CFG_USUARIOS.COLUNAS.length).setValues(rows);
+  }
+  SpreadsheetApp.flush();
+  return { ok: true, mensagem: lista.length + ' usuário(s) salvos.' };
+}
+
+/**
+ * Retorna metadados de perfil para popular a interface (labels, módulos).
+ */
+function getMetadadosPerfis() {
+  return {
+    labels: CFG_USUARIOS.PERFIL_LABEL,
+    perfis: Object.keys(CFG_USUARIOS.PERFIL_LABEL)
+  };
+}
+
+
 // ===================== [ Codigo.gs ] =====================
 
 /**
@@ -326,15 +518,20 @@ function include(nomeArquivo) {
 }
 
 /**
- * Dados iniciais entregues ao carregar a interface (usuário, config, contadores).
+ * Dados iniciais entregues ao carregar a interface (usuário, config, contadores, perfil).
  */
 function getEstadoInicial() {
+  var email = obterEmailUsuario_();
+  var perfil = getPerfilUsuario_(email);
   var cfg = getConfiguracoes();
   return {
-    usuario: obterEmailUsuario_(),
+    usuario: email,
     urlWebApp: getUrlWebApp_(),
     config: cfg,
-    contadores: contarPorStatus()
+    contadores: contarPorStatus(),
+    perfil: perfil,
+    modulosPermitidos: CFG_USUARIOS.MODULOS_PERMITIDOS[perfil] || [],
+    abasExtras: CFG_USUARIOS.ABAS_EXTRAS[perfil] || []
   };
 }
 
@@ -546,6 +743,8 @@ function proximoNumero_() {
  * @return {Object} resultado { ok, numero, numeroFormatado, mensagem }.
  */
 function criarOficio(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_I, CFG_USUARIOS.PERFIS.PERFIL_II,
+    CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   var erros = validarDadosOficio_(dados);
   if (erros.length) {
     return { ok: false, mensagem: 'Verifique os campos:\n- ' + erros.join('\n- ') };
@@ -661,6 +860,7 @@ function ehEmailValido_(e) {
  * @return {Object[]} ofícios decorados, em ordem crescente de número.
  */
 function listarOficios(filtro) {
+  try { verificarAcesso_(null); } catch (e) { return []; }
   var aba = getAbaOficios_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
@@ -1431,6 +1631,8 @@ function localizarLinhaAta_(id) {
  *        opcionalmente pdfBase64/pdfNome para anexar o PDF, e concluir=true).
  */
 function salvarAta(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_II, CFG_USUARIOS.PERFIS.PERFIL_III,
+    CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
   dados = dados || {};
   var erros = validarAta_(dados);
   if (erros.length) return { ok: false, mensagem: 'Verifique:\n- ' + erros.join('\n- ') };
@@ -1524,6 +1726,8 @@ function salvarPdfAta_(registro, base64, nome) {
  * Consulta
  * ------------------------------------------------------------------ */
 function listarAtas(filtro) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_II, CFG_USUARIOS.PERFIS.PERFIL_III,
+    CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return []; }
   var aba = getAbaAtas_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
@@ -1770,4 +1974,507 @@ function dataHoraFormalAta_(v) {
   var d = dataDaAta_(v);
   return 'Aos ' + ('0' + d.getDate()).slice(-2) + ' dias do mês de ' +
     MESES_PT[d.getMonth()] + ' de ' + d.getFullYear();
+}
+
+
+// ===================== [ Ouvidoria.gs ] =====================
+
+/**
+ * Ouvidoria.gs
+ * Módulo "Ouvidoria (RDR)" — Respostas de Demanda de Relacionamento.
+ *
+ * Fluxo simplificado em relação aos Ofícios:
+ *   • Numeração manual (número do RDR digitado no sistema regulatório externo)
+ *   • Destinatário = Reclamante (um único campo)
+ *   • 1 assinatura (gov.br)
+ *   • Geração de documento Word/PDF seguindo o modelo de ofício de ouvidoria
+ */
+
+var CFG_RDR = {
+  ABA: 'Ouvidoria',
+  COLUNAS: [
+    'id',               // uuid (chave)
+    'numeroRdr',        // digitado manualmente (vem do sistema regulatório)
+    'tratamento',       // "Sr." | "Sra." | "" — para compor "Ao Sr./Sra."
+    'destinatario',     // nome do reclamante
+    'textoReclamacao',  // relato verbatim do reclamante
+    'textoResposta',    // resposta da cooperativa (texto livre, \n = novo parágrafo)
+    'sigNome',
+    'sigEmail',
+    'sigCargo',
+    'status',           // AGUARDANDO_ASSINATURA | FINALIZADO | CANCELADO
+    'token',            // token para link do e-mail
+    'dataCriacao',
+    'dataFinalizacao',
+    'criadoPor',
+    'atualizadoEm',
+    'docId',            // Google Doc gerado
+    'pdfGeradoId',      // PDF antes da assinatura
+    'pdfAssinadoId'     // PDF final (após assinatura)
+  ],
+  STATUS: {
+    AGUARDA: 'AGUARDANDO_ASSINATURA',
+    FINALIZADO: 'FINALIZADO',
+    CANCELADO: 'CANCELADO'
+  },
+  STATUS_LABEL: {
+    AGUARDANDO_ASSINATURA: 'Aguardando assinatura',
+    FINALIZADO: 'Finalizado',
+    CANCELADO: 'Cancelado'
+  }
+};
+
+/* ------------------------------------------------------------------ *
+ * Infraestrutura da aba (criação preguiçosa + migração de colunas)
+ * ------------------------------------------------------------------ */
+function getAbaRdr_() {
+  var ss = getPlanilha_();
+  var aba = ss.getSheetByName(CFG_RDR.ABA);
+  if (!aba) {
+    aba = ss.insertSheet(CFG_RDR.ABA);
+    aba.appendRow(CFG_RDR.COLUNAS);
+    aba.setFrozenRows(1);
+    aba.getRange(1, 1, 1, CFG_RDR.COLUNAS.length).setFontWeight('bold');
+    // Força formato texto nas colunas que o Sheets poderia interpretar como data
+    var cN = CFG_RDR.COLUNAS.indexOf('numeroRdr') + 1;
+    aba.getRange(2, cN, aba.getMaxRows() - 1, 1).setNumberFormat('@');
+  } else {
+    var cabecalho = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
+    var faltam = CFG_RDR.COLUNAS.filter(function (c) { return cabecalho.indexOf(c) === -1; });
+    if (faltam.length) {
+      faltam.forEach(function (c) { aba.getRange(1, aba.getLastColumn() + 1).setValue(c); });
+      aba.getRange(1, 1, 1, aba.getLastColumn()).setFontWeight('bold');
+    }
+  }
+  return aba;
+}
+
+function getPastaRdr_() {
+  var props = PropertiesService.getScriptProperties();
+  var raiz = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_RAIZ));
+  return obterOuCriarSubpasta_(raiz, '04 - Ouvidoria (RDR)');
+}
+
+/* ------------------------------------------------------------------ *
+ * Conversão linha ↔ objeto
+ * ------------------------------------------------------------------ */
+function rdrLinhaParaObjeto_(row) {
+  var obj = {};
+  CFG_RDR.COLUNAS.forEach(function (c, i) { obj[c] = row[i] !== undefined ? row[i] : ''; });
+  return obj;
+}
+
+function rdrObjetoParaLinha_(obj) {
+  return CFG_RDR.COLUNAS.map(function (c) { return obj[c] !== undefined ? obj[c] : ''; });
+}
+
+function decorarRdr_(obj) {
+  obj.statusLabel = CFG_RDR.STATUS_LABEL[obj.status] || obj.status;
+  return obj;
+}
+
+/* ------------------------------------------------------------------ *
+ * Escrita na planilha (com proteção de tipo texto)
+ * ------------------------------------------------------------------ */
+function escreverLinhaRdr_(obj, linha) {
+  var aba = getAbaRdr_();
+  if (!linha) linha = aba.getLastRow() + 1;
+  var cN = CFG_RDR.COLUNAS.indexOf('numeroRdr') + 1;
+  aba.getRange(linha, cN).setNumberFormat('@');
+  var row = rdrObjetoParaLinha_(obj);
+  row[cN - 1] = String(row[cN - 1] || '');
+  aba.getRange(linha, 1, 1, CFG_RDR.COLUNAS.length).setValues([row]);
+  SpreadsheetApp.flush();
+  return linha;
+}
+
+/* ------------------------------------------------------------------ *
+ * Localização de linha
+ * ------------------------------------------------------------------ */
+function localizarLinhaRdr_(id) {
+  var aba = getAbaRdr_();
+  var ultima = aba.getLastRow();
+  if (ultima < 2) return null;
+  var numCols = Math.min(CFG_RDR.COLUNAS.length, aba.getLastColumn());
+  var valores = aba.getRange(2, 1, ultima - 1, numCols).getValues();
+  var colId = CFG_RDR.COLUNAS.indexOf('id');
+  for (var i = 0; i < valores.length; i++) {
+    if (String(valores[i][colId] || '') === String(id)) {
+      var row = valores[i];
+      while (row.length < CFG_RDR.COLUNAS.length) row.push('');
+      return { obj: rdrLinhaParaObjeto_(row), linha: i + 2 };
+    }
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ *
+ * API pública (chamada via google.script.run)
+ * ------------------------------------------------------------------ */
+
+/**
+ * Cria um novo RDR, gera o documento e envia e-mail ao signatário.
+ */
+function criarRdr(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var cfg = getConfiguracoes();
+    var id = Utilities.getUuid();
+    var token = Utilities.base64Encode(Utilities.computeDigest(
+      Utilities.DigestAlgorithm.MD5, id + Date.now()
+    )).replace(/[^a-zA-Z0-9]/g, '').substring(0, 24);
+
+    var obj = {
+      id: id,
+      numeroRdr: String(dados.numeroRdr || '').trim(),
+      tratamento: String(dados.tratamento || '').trim(),
+      destinatario: String(dados.destinatario || '').trim(),
+      textoReclamacao: String(dados.textoReclamacao || '').trim(),
+      textoResposta: String(dados.textoResposta || '').trim(),
+      sigNome: String(dados.sigNome || cfg.rdr_sig_nome_padrao || '').trim(),
+      sigEmail: String(dados.sigEmail || cfg.rdr_sig_email_padrao || '').trim(),
+      sigCargo: String(dados.sigCargo || cfg.rdr_sig_cargo_padrao || '').trim(),
+      status: CFG_RDR.STATUS.AGUARDA,
+      token: token,
+      dataCriacao: new Date().toISOString(),
+      dataFinalizacao: '',
+      criadoPor: obterEmailUsuario_(),
+      atualizadoEm: new Date().toISOString(),
+      docId: '',
+      pdfGeradoId: '',
+      pdfAssinadoId: ''
+    };
+
+    // Gera o documento
+    var res = construirDocRdr_(obj, cfg);
+    obj.docId = res.docId;
+    obj.pdfGeradoId = res.pdfId;
+
+    escreverLinhaRdr_(obj);
+    notificarAssinaturaRdr_(obj, cfg);
+    return { ok: true, mensagem: 'RDR criado e e-mail enviado ao signatário.', id: id };
+  } catch (e) {
+    return { ok: false, mensagem: String(e) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Lista RDRs. filtro: 'pendentes' | 'finalizados' | 'todos' (padrão)
+ */
+function listarRdrs(filtro) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return []; }
+  var aba = getAbaRdr_();
+  var ultima = aba.getLastRow();
+  if (ultima < 2) return [];
+  var numCols = Math.min(CFG_RDR.COLUNAS.length, aba.getLastColumn());
+  var valores = aba.getRange(2, 1, ultima - 1, numCols).getValues();
+  var lista = [];
+  for (var i = 0; i < valores.length; i++) {
+    var row = valores[i];
+    while (row.length < CFG_RDR.COLUNAS.length) row.push('');
+    var obj = rdrLinhaParaObjeto_(row);
+    if (!String(obj.id || '').trim()) continue;
+    lista.push(decorarRdr_(obj));
+  }
+  if (filtro === 'pendentes') lista = lista.filter(function (r) { return r.status === CFG_RDR.STATUS.AGUARDA; });
+  else if (filtro === 'finalizados') lista = lista.filter(function (r) { return r.status === CFG_RDR.STATUS.FINALIZADO; });
+  lista.sort(function (a, b) { return String(b.dataCriacao).localeCompare(String(a.dataCriacao)); });
+  return lista;
+}
+
+/**
+ * Retorna dados de um RDR pelo id + token (para deep-link de assinatura).
+ */
+function obterRdrParaAssinatura(id, token) {
+  var achado = localizarLinhaRdr_(id);
+  if (!achado) return { ok: false, mensagem: 'RDR não encontrado.' };
+  var obj = achado.obj;
+  if (String(obj.token) !== String(token)) return { ok: false, mensagem: 'Token inválido.' };
+  if (obj.status !== CFG_RDR.STATUS.AGUARDA) return { ok: false, mensagem: 'Este RDR já foi finalizado ou cancelado.' };
+  return { ok: true, rdr: decorarRdr_(obj) };
+}
+
+/**
+ * Retorna o PDF atual (pré-assinatura) como base64.
+ */
+function obterPdfRdrParaAssinar(id, token) {
+  var achado = localizarLinhaRdr_(id);
+  if (!achado) return { ok: false, mensagem: 'RDR não encontrado.' };
+  var obj = achado.obj;
+  if (String(obj.token) !== String(token)) return { ok: false, mensagem: 'Token inválido.' };
+  if (!obj.pdfGeradoId) return { ok: false, mensagem: 'PDF ainda não gerado.' };
+  var r = pdfComoBase64_(obj.pdfGeradoId);
+  if (!r.ok) return r;
+  r.filename = 'RDR-' + sanitizarNome_(obj.numeroRdr) + '-' + sanitizarNome_(obj.destinatario) + '.pdf';
+  return r;
+}
+
+/**
+ * Registra a assinatura: salva o PDF assinado no Drive e finaliza o RDR.
+ */
+function registrarAssinaturaRdr(payload) {
+  if (!payload || !payload.base64) return { ok: false, mensagem: 'PDF assinado não recebido.' };
+  var achado = localizarLinhaRdr_(payload.id);
+  if (!achado) return { ok: false, mensagem: 'RDR não encontrado.' };
+  var obj = achado.obj;
+  if (String(obj.token) !== String(payload.token)) return { ok: false, mensagem: 'Token inválido.' };
+  if (obj.status !== CFG_RDR.STATUS.AGUARDA) return { ok: false, mensagem: 'Este RDR não está aguardando assinatura.' };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var pasta = getPastaRdr_();
+    var bytes = Utilities.base64Decode(payload.base64);
+    var nomePdf = 'RDR-' + sanitizarNome_(obj.numeroRdr) + '-' + sanitizarNome_(obj.destinatario) + '-assinado.pdf';
+    var blob = Utilities.newBlob(bytes, 'application/pdf', nomePdf);
+    var arquivo = pasta.createFile(blob);
+
+    // Descarta o PDF de rascunho
+    if (obj.pdfGeradoId) {
+      try { DriveApp.getFileById(obj.pdfGeradoId).setTrashed(true); } catch (e) {}
+    }
+
+    obj.pdfAssinadoId = arquivo.getId();
+    obj.status = CFG_RDR.STATUS.FINALIZADO;
+    obj.dataFinalizacao = new Date().toISOString();
+    obj.atualizadoEm = new Date().toISOString();
+    obj.pdfGeradoId = '';
+    escreverLinhaRdr_(obj, achado.linha);
+
+    return { ok: true, mensagem: 'RDR finalizado e arquivado com sucesso.' };
+  } catch (e) {
+    return { ok: false, mensagem: String(e) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Baixa o PDF assinado de um RDR finalizado.
+ */
+function baixarPdfRdr(id) {
+  var achado = localizarLinhaRdr_(id);
+  if (!achado) return { ok: false, mensagem: 'RDR não encontrado.' };
+  var obj = achado.obj;
+  if (!obj.pdfAssinadoId) return { ok: false, mensagem: 'PDF assinado não disponível.' };
+  var r = pdfComoBase64_(obj.pdfAssinadoId);
+  if (!r.ok) return r;
+  r.filename = 'RDR-' + sanitizarNome_(obj.numeroRdr) + '-' + sanitizarNome_(obj.destinatario) + '-assinado.pdf';
+  return r;
+}
+
+/**
+ * Reenvia o e-mail de notificação de assinatura.
+ */
+function reenviarNotificacaoRdr(id) {
+  var achado = localizarLinhaRdr_(id);
+  if (!achado) return { ok: false, mensagem: 'RDR não encontrado.' };
+  var obj = achado.obj;
+  if (obj.status !== CFG_RDR.STATUS.AGUARDA) return { ok: false, mensagem: 'RDR não está aguardando assinatura.' };
+  var cfg = getConfiguracoes();
+  notificarAssinaturaRdr_(obj, cfg);
+  return { ok: true, mensagem: 'E-mail reenviado para ' + obj.sigEmail + '.' };
+}
+
+/**
+ * Cancela um RDR pendente.
+ */
+function cancelarRdr(id) {
+  var achado = localizarLinhaRdr_(id);
+  if (!achado) return { ok: false, mensagem: 'RDR não encontrado.' };
+  var obj = achado.obj;
+  if (obj.status !== CFG_RDR.STATUS.AGUARDA) return { ok: false, mensagem: 'Apenas RDRs pendentes podem ser cancelados.' };
+  obj.status = CFG_RDR.STATUS.CANCELADO;
+  obj.atualizadoEm = new Date().toISOString();
+  escreverLinhaRdr_(obj, achado.linha);
+  return { ok: true, mensagem: 'RDR cancelado.' };
+}
+
+/**
+ * Contadores por status (para badges da UI).
+ */
+function contarRdrPorStatus() {
+  var lista = listarRdrs('todos');
+  var pendentes = 0, finalizados = 0;
+  lista.forEach(function (r) {
+    if (r.status === CFG_RDR.STATUS.AGUARDA) pendentes++;
+    else if (r.status === CFG_RDR.STATUS.FINALIZADO) finalizados++;
+  });
+  return { pendentes: pendentes, finalizados: finalizados, total: lista.length };
+}
+
+/* ------------------------------------------------------------------ *
+ * Notificação por e-mail
+ * ------------------------------------------------------------------ */
+function notificarAssinaturaRdr_(obj, cfg) {
+  if (!obj.sigEmail) return;
+  try {
+    var coop = cfg.coop_nome || 'Cooperativa de Crédito';
+    var base = getUrlWebApp_();
+    var link = base + '?page=ouvidoria&id=' + encodeURIComponent(obj.id) + '&token=' + encodeURIComponent(obj.token);
+
+    var html = corpoEmailBase_(coop, 'Assinatura de RDR — Resposta de Ouvidoria',
+      '<p>Prezado(a) <b>' + escapar_(obj.sigNome) + '</b>,</p>' +
+      '<p>A Cooperativa <b>' + escapar_(coop) + '</b> solicita sua assinatura eletrônica (gov.br) ' +
+      'na resposta à RDR <b>Nº ' + escapar_(obj.numeroRdr) + '</b>, ' +
+      'referente ao reclamante <b>' + escapar_(obj.destinatario) + '</b>.</p>' +
+      botaoEmail_('Assinar agora', link) +
+      '<p style="font-size:12px;color:#666;">Acesse o link acima, baixe o PDF e assine no ' +
+      '<a href="https://assinador.iti.br/" style="color:#0d47a1;">Assinador gov.br</a>. ' +
+      'Em seguida, envie o PDF assinado pelo mesmo link.</p>', '');
+
+    MailApp.sendEmail({
+      to: obj.sigEmail,
+      subject: 'Assinatura pendente — RDR Nº ' + obj.numeroRdr,
+      htmlBody: html,
+      name: coop + ' — Portal Cooperar'
+    });
+  } catch (e) {
+    Logger.log('Erro ao enviar e-mail RDR: ' + e);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Geração do documento (modelo de ofício de Ouvidoria)
+ * ------------------------------------------------------------------ */
+function construirDocRdr_(obj, cfg) {
+  var pasta = getPastaRdr_();
+  var azul = '#002b5c';
+
+  var nomeBase = 'RDR-' + sanitizarNome_(obj.numeroRdr) + '-' + sanitizarNome_(obj.destinatario);
+  var doc = DocumentApp.create(nomeBase);
+  var corpo = doc.getBody();
+
+  // Margens: top 34, bottom 48, left 48, right 48 (pt)
+  try { corpo.setPageWidth(595.3).setPageHeight(841.9); } catch (e) {}
+  corpo.setMarginTop(34).setMarginBottom(48).setMarginLeft(48).setMarginRight(48);
+
+  // ── Cabeçalho: logo à direita (coluna esquerda vazia ou nome coop pequeno) ──
+  var logoBlob = obterLogoBlob_(cfg, 'cabecalho');
+  var cab = corpo.appendTable([['', '']]);
+  cab.setBorderWidth(0);
+  var cEsq = cab.getRow(0).getCell(0), cDir = cab.getRow(0).getCell(1);
+  cEsq.setWidth(340).setPaddingTop(0).setPaddingBottom(0).setPaddingLeft(0);
+  cDir.setWidth(148).setPaddingTop(0).setPaddingBottom(0).setPaddingRight(0);
+  cDir.setVerticalAlignment(DocumentApp.VerticalAlignment.CENTER);
+  var pLogo = cDir.getChild(0).asParagraph();
+  pLogo.setAlignment(DocumentApp.HorizontalAlignment.RIGHT);
+  if (logoBlob) {
+    try { dimensionarLogo_(pLogo.appendInlineImage(logoBlob), 130, 70); } catch (e) {}
+  }
+  var pEsq = cEsq.getChild(0).asParagraph();
+  pEsq.editAsText().setText('').setFontSize(9);
+
+  corpo.appendParagraph('').setSpacingAfter(6);
+
+  // ── Destinatário ──
+  var tratTitle = obj.tratamento ? 'Ao ' + obj.tratamento + ' ' : 'À ';
+  var pDest = corpo.appendParagraph(tratTitle + obj.destinatario);
+  pDest.editAsText().setBold(true).setFontSize(11).setForegroundColor(azul);
+  pDest.setSpacingAfter(6);
+
+  // ── Referência ──
+  var pRef = corpo.appendParagraph('Ref.: RDR n°.: ' + obj.numeroRdr);
+  pRef.editAsText().setBold(true).setFontSize(11).setForegroundColor(azul);
+  pRef.setSpacingAfter(12);
+
+  // ── Abertura: identidade da cooperativa + cargo do signatário ──
+  var nomeCompleto = cfg.coop_nome_completo || cfg.coop_nome || 'A Cooperativa';
+  var cnpj = cfg.coop_cnpj ? ', CNPJ ' + cfg.coop_cnpj : '';
+  var endereco = cfg.coop_endereco ? ', com sede em ' + cfg.coop_endereco : '';
+  var cargo = obj.sigCargo || 'Diretor';
+  var nomeSig = obj.sigNome || '';
+
+  var textoAbertura = nomeCompleto.toUpperCase() + cnpj + endereco +
+    ', neste ato representada por seu/sua ' + cargo + ' ' + nomeSig +
+    ', vem pela presente apresentar a seguinte resposta:';
+
+  var pAb = corpo.appendParagraph(textoAbertura);
+  var tAb = pAb.editAsText();
+  tAb.setFontSize(11).setForegroundColor('#000000').setBold(false);
+  // Destaca o nome da cooperativa em negrito (primeiros N caracteres)
+  var nomeLen = nomeCompleto.toUpperCase().length;
+  tAb.setBold(0, nomeLen - 1, true);
+  pAb.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+  pAb.setSpacingAfter(10);
+
+  // ── Recepção da RDR ──
+  var pRec = corpo.appendParagraph(
+    'A ' + (cfg.coop_nome || 'Cooperativa') + ' informa que recepcionou RDR nº. ' + obj.numeroRdr +
+    ', o qual foi registrado por ' + (obj.tratamento ? obj.tratamento + ' ' : '') + obj.destinatario +
+    ', relatando a seguinte situação:'
+  );
+  pRec.editAsText().setFontSize(11).setForegroundColor('#000000').setBold(false);
+  pRec.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+  pRec.setIndentStart(24);
+  pRec.setSpacingAfter(6);
+
+  // ── Texto da reclamação (indentado, itálico) ──
+  var linhasRec = String(obj.textoReclamacao || '').split('\n');
+  linhasRec.forEach(function (linha, idx) {
+    var p = corpo.appendParagraph(linha);
+    p.editAsText().setFontSize(10).setItalic(true).setForegroundColor('#333333');
+    p.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+    p.setIndentStart(48).setIndentFirstLine(0);
+    p.setSpacingAfter(idx === linhasRec.length - 1 ? 10 : 4);
+  });
+
+  // ── Texto da resposta ──
+  var linhasResp = String(obj.textoResposta || '').split('\n');
+  linhasResp.forEach(function (linha) {
+    var p = corpo.appendParagraph(linha);
+    p.editAsText().setFontSize(11).setForegroundColor('#000000').setBold(false);
+    p.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+    p.setSpacingAfter(8);
+  });
+
+  // ── Encerramento ──
+  var pEnc = corpo.appendParagraph(
+    'Agradecemos e permanecemos à disposição para qualquer esclarecimento adicional.'
+  );
+  pEnc.editAsText().setFontSize(11).setForegroundColor('#000000').setBold(false);
+  pEnc.setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+  pEnc.setSpacingAfter(20);
+
+  // ── Local e data ──
+  var cidade = cfg.coop_cidade || 'Local';
+  var hoje = new Date();
+  var dataExtenso = cidade + ', ' + hoje.getDate() + ' de ' + MESES_PT[hoje.getMonth()] + ' de ' + hoje.getFullYear() + '.';
+  var pData = corpo.appendParagraph(dataExtenso);
+  pData.editAsText().setFontSize(11).setForegroundColor('#000000').setBold(false);
+  pData.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  pData.setSpacingAfter(32);
+
+  // ── Assinatura (único signatário) ──
+  var pLinha = corpo.appendParagraph('_____________________________');
+  pLinha.editAsText().setFontSize(11).setForegroundColor('#000000');
+  pLinha.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  pLinha.setSpacingAfter(2);
+
+  var pNomeSig = corpo.appendParagraph(obj.sigNome || '');
+  pNomeSig.editAsText().setBold(true).setFontSize(11).setForegroundColor(azul);
+  pNomeSig.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  pNomeSig.setSpacingAfter(2);
+
+  if (obj.sigCargo) {
+    var pCargo = corpo.appendParagraph(obj.sigCargo);
+    pCargo.editAsText().setFontSize(10).setForegroundColor('#43474f').setBold(false);
+    pCargo.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  }
+
+  doc.saveAndClose();
+
+  // Exporta para PDF e salva na pasta de Ouvidoria
+  var pdfBlob = DriveApp.getFileById(doc.getId()).getAs('application/pdf');
+  pdfBlob.setName(nomeBase + '.pdf');
+  var pdfFile = pasta.createFile(pdfBlob);
+
+  // Move o Google Doc para a mesma pasta
+  moverArquivo_(DriveApp.getFileById(doc.getId()), pasta);
+
+  return { docId: doc.getId(), pdfId: pdfFile.getId(), docUrl: doc.getUrl() };
 }
