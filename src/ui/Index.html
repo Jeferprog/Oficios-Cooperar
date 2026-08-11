@@ -25,6 +25,7 @@
       <div class="mod-switch" role="tablist" aria-label="Módulos">
         <button class="mod-btn active" data-modulo="oficios" onclick="mostrarModulo('oficios')">Ofícios</button>
         <button class="mod-btn" data-modulo="atas" onclick="mostrarModulo('atas')">Atas</button>
+        <button class="mod-btn" data-modulo="ouvidoria" onclick="mostrarModulo('ouvidoria')">Ouvidoria</button>
       </div>
 
       <button class="cta" id="btnCta" onclick="ctaModulo()">
@@ -45,6 +46,22 @@
             <span class="count hidden" id="badgePendentes">0</span>
           </button>
           <button class="navlink" data-tab="arquivo" onclick="mostrarAba('arquivo')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
+            Arquivo Histórico
+          </button>
+        </div>
+        <!-- Módulo: Ouvidoria (RDR) -->
+        <div class="nav-group hidden" id="nav-ouvidoria">
+          <button class="navlink" data-tab="ouvidoria-geracao" onclick="mostrarAba('ouvidoria-geracao')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
+            Nova Resposta
+          </button>
+          <button class="navlink" data-tab="ouvidoria-assinaturas" onclick="mostrarAba('ouvidoria-assinaturas')">
+            <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 6-8s2 5 4 5 2-3 4-3"/><path d="M3 21h18"/></svg></span>
+            Assinaturas
+            <span class="count hidden" id="badgeRdrPendentes">0</span>
+          </button>
+          <button class="navlink" data-tab="ouvidoria-arquivo" onclick="mostrarAba('ouvidoria-arquivo')">
             <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
             Arquivo Histórico
           </button>
@@ -103,6 +120,7 @@
         <?!= include('ui/TabAssinaturas'); ?>
         <?!= include('ui/TabArquivo'); ?>
         <?!= include('ui/TabAtas'); ?>
+        <?!= include('ui/TabOuvidoria'); ?>
         <?!= include('ui/TabConfig'); ?>
       </main>
 

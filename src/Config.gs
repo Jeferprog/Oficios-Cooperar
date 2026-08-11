@@ -92,7 +92,11 @@ var CFG = {
     coop_cnpj: '',
     coop_nire: '',
     coop_endereco: '',
-    coop_telefone: ''
+    coop_telefone: '',
+    // Signatário padrão para respostas de Ouvidoria (RDR)
+    rdr_sig_nome_padrao: '',
+    rdr_sig_email_padrao: '',
+    rdr_sig_cargo_padrao: ''
   }
 };
 

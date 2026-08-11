@@ -45,6 +45,8 @@ function aplicarEstadoInicial() {
   if (bs && estado.config && estado.config.coop_nome) bs.textContent = estado.config.coop_nome;
   atualizarBadges(estado.contadores || {});
   aplicarSignatariosPadrao();
+  aplicarSignatariosPadraoRdr();
+  atualizarBadgeRdr();
 }
 
 function tratarDeepLink() {
@@ -55,6 +57,9 @@ function tratarDeepLink() {
   } else if (p.page === 'ata' && p.id) {
     mostrarModulo('atas');
     editarAta(p.id);
+  } else if (p.page === 'ouvidoria' && p.id && p.token) {
+    mostrarModulo('ouvidoria');
+    abrirProtocoloRdr(p.id, p.token);
   } else {
     mostrarAba('geracao');
   }
@@ -65,14 +70,17 @@ function tratarDeepLink() {
 // abas. Para adicionar um novo módulo: registre-o aqui, crie o grupo de
 // navegação (nav-<id>) no Index e os painéis de aba correspondentes.
 var MODULOS = {
-  oficios: { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios',
-             ctaLabel: 'Novo Ofício', cta: function () { novoOficio(); } },
-  atas:    { titulo: 'Gestão de Atas', abaInicial: 'atas-registro', navId: 'nav-atas',
-             ctaLabel: 'Nova Ata', cta: function () { novaAta(); mostrarAba('atas-registro'); } }
+  oficios:   { titulo: 'Gestão de Ofícios', abaInicial: 'geracao', navId: 'nav-oficios',
+               ctaLabel: 'Novo Ofício', cta: function () { novoOficio(); } },
+  atas:      { titulo: 'Gestão de Atas', abaInicial: 'atas-registro', navId: 'nav-atas',
+               ctaLabel: 'Nova Ata', cta: function () { novaAta(); mostrarAba('atas-registro'); } },
+  ouvidoria: { titulo: 'Ouvidoria (RDR)', abaInicial: 'ouvidoria-geracao', navId: 'nav-ouvidoria',
+               ctaLabel: 'Nova Resposta', cta: function () { novaRespostaRdr(); mostrarAba('ouvidoria-geracao'); } }
 };
 var TAB_MODULO = {
   geracao: 'oficios', assinaturas: 'oficios', arquivo: 'oficios',
-  'atas-registro': 'atas', 'atas-repositorio': 'atas'
+  'atas-registro': 'atas', 'atas-repositorio': 'atas',
+  'ouvidoria-geracao': 'ouvidoria', 'ouvidoria-assinaturas': 'ouvidoria', 'ouvidoria-arquivo': 'ouvidoria'
 };
 var moduloAtual = 'oficios';
 
@@ -126,6 +134,8 @@ function mostrarAba(nome) {
   else if (nome === 'config') carregarConfig();
   else if (nome === 'atas-repositorio') carregarAtas();
   else if (nome === 'atas-registro') garantirParticipante_();
+  else if (nome === 'ouvidoria-assinaturas') carregarRdrPendentes();
+  else if (nome === 'ouvidoria-arquivo') carregarRdrArquivo();
 }
 
 function novoOficio() {
@@ -536,7 +546,8 @@ var CONFIG_KEYS = ['coop_nome','coop_cidade','coop_destinatario','oficio_assunto
   'numero_inicial','ata_email_conclusao',
   'coop_nome_completo','coop_cnpj','coop_nire','coop_endereco','coop_telefone',
   'sig1_nome_padrao','sig1_email_padrao','sig1_cargo_padrao',
-  'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao'];
+  'sig2_nome_padrao','sig2_email_padrao','sig2_cargo_padrao',
+  'rdr_sig_nome_padrao','rdr_sig_email_padrao','rdr_sig_cargo_padrao'];
 
 function carregarConfig() {
   var c = estado.config || {};
@@ -849,6 +860,297 @@ function excluirAtaUi(id) {
     overlay(false);
     toast(r.mensagem, r.ok ? 'ok' : 'err');
     carregarAtas();
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* ==========================================================================
+   MÓDULO OUVIDORIA (RDR)
+   ========================================================================== */
+var rdrPendentesCache = [];
+var rdrArquivoCache = [];
+var modalRdrCtx = { id: null, token: null, base64: null, filename: null };
+
+function novaRespostaRdr() {
+  ['rdr_numero','rdr_destinatario','rdr_reclamacao','rdr_resposta',
+   'rdr_sig_nome','rdr_sig_email','rdr_sig_cargo'].forEach(function (id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  var trat = document.getElementById('rdr_tratamento'); if (trat) trat.value = '';
+  aplicarSignatariosPadraoRdr();
+}
+
+function aplicarSignatariosPadraoRdr() {
+  var c = estado.config || {};
+  setSeVazio('rdr_sig_nome', c.rdr_sig_nome_padrao);
+  setSeVazio('rdr_sig_email', c.rdr_sig_email_padrao);
+  setSeVazio('rdr_sig_cargo', c.rdr_sig_cargo_padrao);
+}
+
+function gerarRdr() {
+  var dados = {
+    numeroRdr: val('rdr_numero'),
+    tratamento: document.getElementById('rdr_tratamento').value,
+    destinatario: val('rdr_destinatario'),
+    textoReclamacao: (document.getElementById('rdr_reclamacao').value || '').trim(),
+    textoResposta: (document.getElementById('rdr_resposta').value || '').trim(),
+    sigNome: val('rdr_sig_nome'),
+    sigEmail: val('rdr_sig_email'),
+    sigCargo: val('rdr_sig_cargo')
+  };
+  var faltando = [];
+  if (!dados.numeroRdr) faltando.push('Número do RDR');
+  if (!dados.destinatario) faltando.push('Nome do Reclamante');
+  if (!dados.textoReclamacao) faltando.push('Texto da Reclamação');
+  if (!dados.textoResposta) faltando.push('Resposta da Cooperativa');
+  if (!dados.sigNome || !dados.sigEmail) faltando.push('Signatário (nome e e-mail)');
+  if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
+
+  var btn = document.getElementById('btnGerarRdr');
+  btn.disabled = true;
+  overlay(true, 'Gerando resposta e PDF...');
+  gs('criarRdr', dados).then(function (r) {
+    overlay(false); btn.disabled = false;
+    if (!r.ok) { toast(r.mensagem || 'Erro ao gerar.', 'err'); return; }
+    toast(r.mensagem, 'ok');
+    novaRespostaRdr();
+    atualizarBadgeRdr();
+    mostrarAba('ouvidoria-assinaturas');
+  }).catch(function (err) { overlay(false); btn.disabled = false; toast('Erro: ' + err, 'err'); });
+}
+
+/* --- Pendentes --- */
+function carregarRdrPendentes() {
+  var lista = document.getElementById('listaRdrPendentes');
+  lista.innerHTML = '<div class="sign-meta" style="padding:8px;">Carregando...</div>';
+  gs('listarRdrs', 'pendentes').then(function (dados) {
+    rdrPendentesCache = dados || [];
+    renderRdrPendentes(rdrPendentesCache);
+    atualizarBadgeRdr(rdrPendentesCache.length);
+  }).catch(function (err) {
+    lista.innerHTML = '<div class="sign-meta" style="padding:8px;color:var(--error)">Erro: ' + esc(err) + '</div>';
+  });
+}
+
+function atualizarBadgeRdr(n) {
+  if (n === undefined) {
+    gs('contarRdrPorStatus').then(function (c) {
+      var badge = document.getElementById('badgeRdrPendentes');
+      var cnt = Number(c.pendentes || 0);
+      if (badge) { badge.textContent = cnt; badge.classList.toggle('hidden', cnt === 0); }
+    }).catch(function () {});
+    return;
+  }
+  var badge = document.getElementById('badgeRdrPendentes');
+  if (badge) { badge.textContent = n; badge.classList.toggle('hidden', n === 0); }
+}
+
+function renderRdrPendentes(lista) {
+  var box = document.getElementById('listaRdrPendentes');
+  var vazio = document.getElementById('rdrPendentesVazio');
+  if (!lista.length) { box.innerHTML = ''; vazio.classList.remove('hidden'); return; }
+  vazio.classList.add('hidden');
+  box.innerHTML = lista.map(cardRdrPendente).join('');
+}
+
+function cardRdrPendente(r) {
+  return '' +
+  '<div class="sign-card">' +
+    '<div class="top a1"></div>' +
+    '<div class="sign-card-body">' +
+      '<div class="sign-head">' +
+        '<div>' +
+          '<div class="sign-num">RDR Nº ' + esc(r.numeroRdr) + '</div>' +
+          '<div class="sign-assoc">' + esc(r.destinatario) + '</div>' +
+          '<div class="sign-meta">Criado em ' + formatarData(r.dataCriacao) + '</div>' +
+        '</div>' +
+        '<span class="pill aguarda"><span class="dot"></span>' + esc(r.statusLabel) + '</span>' +
+      '</div>' +
+      '<div class="sign-meta">Pendente com: <b>' + esc(r.sigNome || '—') + '</b> · ' + esc(r.sigEmail || '') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+        '<button class="btn btn-primary" onclick="abrirModalRdr(\'' + r.id + '\')">Registrar assinatura</button>' +
+        '<button class="btn btn-ghost" onclick="reenviarEmailRdr(\'' + r.id + '\')">Reenviar e-mail</button>' +
+        '<button class="btn btn-ghost" style="color:var(--error)" onclick="cancelarRdrUi(\'' + r.id + '\')">Cancelar</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function abrirModalRdr(id) {
+  var r = null;
+  for (var i = 0; i < rdrPendentesCache.length; i++) {
+    if (rdrPendentesCache[i].id === id) { r = rdrPendentesCache[i]; break; }
+  }
+  if (!r) { toast('RDR não encontrado na lista.', 'err'); return; }
+  abrirModalComRdr(r);
+}
+
+function abrirProtocoloRdr(id, token) {
+  overlay(true, 'Abrindo protocolo...');
+  gs('obterRdrParaAssinatura', id, token).then(function (res) {
+    overlay(false);
+    if (!res.ok) { toast(res.mensagem || 'Não foi possível abrir.', 'err'); return; }
+    abrirModalComRdr(res.rdr);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function abrirModalComRdr(r) {
+  modalRdrCtx = { id: r.id, token: r.token, base64: null, filename: null };
+  var assinadorUrl = (estado.config && estado.config.gov_assinador_url) || 'https://assinador.iti.br/';
+
+  var html = '' +
+  '<div class="modal">' +
+    '<div class="accent"></div>' +
+    '<div class="modal-body">' +
+      '<div class="modal-head">' +
+        '<div class="modal-title">Assinatura — RDR Nº ' + esc(r.numeroRdr) + '</div>' +
+        '<button class="icon-btn" onclick="fecharModalRdr()" aria-label="Fechar">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="info-row"><span class="k">Reclamante</span><span class="v">' + esc(r.destinatario) + '</span></div>' +
+      '<div class="info-row"><span class="k">Signatário</span><span class="v">' + esc(r.sigNome) + ' — ' + esc(r.sigCargo) + '</span></div>' +
+      '<div class="help-box">' +
+        '<b style="color:var(--primary-2)">Passo 1 —</b> Baixe o PDF da resposta.' +
+        '<div style="margin-top:10px;"><button class="btn btn-ghost" onclick="baixarPdfRdrModal()">' + iconDownload() + ' Baixar PDF</button></div>' +
+      '</div>' +
+      '<div class="help-box">' +
+        '<b style="color:var(--primary-2)">Passo 2 —</b> Assine o PDF no portal gov.br.' +
+        '<div style="margin-top:10px;"><a class="btn btn-ghost" href="' + assinadorUrl + '" target="_blank" rel="noopener">' + iconExternal() + ' Abrir Assinador gov.br</a></div>' +
+      '</div>' +
+      '<div class="help-box">' +
+        '<b style="color:var(--primary-2)">Passo 3 —</b> Envie o PDF assinado.' +
+        '<label class="dropzone" id="dropzoneRdr" style="margin-top:10px;display:block;">' +
+          iconUpload() +
+          '<div>Clique para selecionar o PDF assinado</div>' +
+          '<div class="fname" id="dropRdrFname"></div>' +
+          '<input type="file" accept="application/pdf" style="display:none;" onchange="lerArquivoAssinadoRdr(this)">' +
+        '</label>' +
+        '<div style="margin-top:12px;text-align:right;">' +
+          '<button class="btn btn-primary" id="btnEnviarAssinaturaRdr" disabled onclick="enviarAssinaturaRdr()">Finalizar RDR</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  var modal = document.getElementById('modalAssinatura');
+  modal.innerHTML = html;
+  modal.classList.remove('hidden');
+  modal.onclick = function (ev) { if (ev.target === modal) fecharModalRdr(); };
+}
+
+function fecharModalRdr() {
+  var modal = document.getElementById('modalAssinatura');
+  modal.classList.add('hidden');
+  modal.innerHTML = '';
+}
+
+function baixarPdfRdrModal() {
+  overlay(true, 'Baixando PDF...');
+  gs('obterPdfRdrParaAssinar', modalRdrCtx.id, modalRdrCtx.token).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function lerArquivoAssinadoRdr(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  if (file.type && file.type.indexOf('pdf') === -1) { toast('Envie um arquivo PDF.', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    modalRdrCtx.base64 = String(reader.result).split(',')[1] || '';
+    modalRdrCtx.filename = file.name;
+    var fn = document.getElementById('dropRdrFname'); if (fn) fn.textContent = file.name;
+    var btn = document.getElementById('btnEnviarAssinaturaRdr'); if (btn) btn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function enviarAssinaturaRdr() {
+  if (!modalRdrCtx.base64) { toast('Selecione o PDF assinado.', 'err'); return; }
+  var btn = document.getElementById('btnEnviarAssinaturaRdr'); if (btn) btn.disabled = true;
+  overlay(true, 'Registrando assinatura...');
+  gs('registrarAssinaturaRdr', {
+    id: modalRdrCtx.id, token: modalRdrCtx.token,
+    base64: modalRdrCtx.base64, filename: modalRdrCtx.filename
+  }).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao registrar.', 'err'); if (btn) btn.disabled = false; return; }
+    toast(r.mensagem, 'ok');
+    fecharModalRdr();
+    carregarRdrPendentes();
+    atualizarBadgeRdr();
+  }).catch(function (err) { overlay(false); if (btn) btn.disabled = false; toast('Erro: ' + err, 'err'); });
+}
+
+function reenviarEmailRdr(id) {
+  overlay(true, 'Reenviando e-mail...');
+  gs('reenviarNotificacaoRdr', id).then(function (r) {
+    overlay(false); toast(r.mensagem, r.ok ? 'ok' : 'err');
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function cancelarRdrUi(id) {
+  if (!confirm('Cancelar este RDR? O documento gerado será mantido no Drive.')) return;
+  overlay(true, 'Cancelando...');
+  gs('cancelarRdr', id).then(function (r) {
+    overlay(false); toast(r.mensagem, r.ok ? 'ok' : 'err');
+    carregarRdrPendentes();
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+/* --- Arquivo --- */
+function carregarRdrArquivo() {
+  var tbody = document.getElementById('tabelaRdrArquivo');
+  tbody.innerHTML = '<tr><td colspan="6" class="empty">Carregando...</td></tr>';
+  gs('listarRdrs', 'finalizados').then(function (dados) {
+    rdrArquivoCache = dados || [];
+    filtrarRdrArquivo();
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty" style="color:var(--error)">Erro: ' + esc(err) + '</td></tr>';
+  });
+}
+
+function filtrarRdrArquivo() {
+  var fn = (document.getElementById('filtroRdrNumero').value || '').toLowerCase().trim();
+  var fd = (document.getElementById('filtroRdrDestinatario').value || '').toLowerCase().trim();
+  var lista = rdrArquivoCache.filter(function (r) {
+    var okN = !fn || String(r.numeroRdr).toLowerCase().indexOf(fn) > -1;
+    var okD = !fd || String(r.destinatario).toLowerCase().indexOf(fd) > -1;
+    return okN && okD;
+  });
+  renderRdrArquivo(lista);
+}
+
+function renderRdrArquivo(lista) {
+  var tbody = document.getElementById('tabelaRdrArquivo');
+  var cont = document.getElementById('rdrArquivoContador');
+  if (!lista.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Nenhum RDR finalizado encontrado.</td></tr>';
+    cont.textContent = '0 registros'; return;
+  }
+  tbody.innerHTML = lista.map(function (r) {
+    return '<tr>' +
+      '<td class="num">' + esc(r.numeroRdr) + '</td>' +
+      '<td>' + formatarData(r.dataFinalizacao || r.dataCriacao) + '</td>' +
+      '<td>' + esc(r.destinatario) + '</td>' +
+      '<td>' + esc(r.sigNome) + '</td>' +
+      '<td><span class="pill finalizado"><span class="dot"></span>' + esc(r.statusLabel) + '</span></td>' +
+      '<td class="center">' +
+        '<button class="icon-btn" title="Baixar PDF assinado" onclick="baixarPdfRdrFinal(\'' + r.id + '\')">' + iconDownload() + '</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  cont.textContent = lista.length + ' de ' + rdrArquivoCache.length + ' registro(s)';
+}
+
+function baixarPdfRdrFinal(id) {
+  overlay(true, 'Baixando PDF...');
+  gs('baixarPdfRdr', id).then(function (r) {
+    overlay(false);
+    if (!r.ok) { toast(r.mensagem || 'Falha ao baixar.', 'err'); return; }
+    downloadBase64(r.base64, r.filename, r.mimeType);
   }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
 }
 

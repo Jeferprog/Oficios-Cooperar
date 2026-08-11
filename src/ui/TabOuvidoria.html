@@ -1,0 +1,157 @@
+<!-- ===================== ABA: Ouvidoria — Geração ===================== -->
+<section id="aba-ouvidoria-geracao" class="tab-panel hidden">
+  <div class="page-head">
+    <h1 class="page-title">Nova Resposta de Ouvidoria</h1>
+    <p class="page-sub">Preencha os dados do RDR para gerar a resposta formal ao reclamante.</p>
+  </div>
+
+  <div class="card">
+    <div class="accent"></div>
+    <div class="card-body">
+      <form id="formRdr" class="form-grid" onsubmit="return false;">
+
+        <h3 class="section-title">Identificação do RDR</h3>
+
+        <div class="field col-4">
+          <label class="label" for="rdr_numero">Número do RDR <span style="color:var(--error)">*</span></label>
+          <input class="input" id="rdr_numero" type="text" placeholder="Ex: 2026/001234">
+          <span class="hint">Número gerado pelo sistema regulatório externo.</span>
+        </div>
+
+        <div class="field col-2">
+          <label class="label" for="rdr_tratamento">Tratamento</label>
+          <select class="input" id="rdr_tratamento">
+            <option value="">Sem tratamento</option>
+            <option value="Sr.">Sr.</option>
+            <option value="Sra.">Sra.</option>
+          </select>
+        </div>
+
+        <div class="field col-6">
+          <label class="label" for="rdr_destinatario">Nome do Reclamante <span style="color:var(--error)">*</span></label>
+          <input class="input" id="rdr_destinatario" type="text" placeholder="Nome completo do reclamante">
+        </div>
+
+        <h3 class="section-title">Conteúdo</h3>
+
+        <div class="field col-12">
+          <label class="label" for="rdr_reclamacao">Texto da Reclamação <span style="color:var(--error)">*</span></label>
+          <textarea class="textarea" id="rdr_reclamacao" rows="4"
+            placeholder="Copie aqui o relato verbatim do reclamante conforme registrado no sistema regulatório..."></textarea>
+          <span class="hint">Aparece no documento em itálico, indentado, conforme o modelo.</span>
+        </div>
+
+        <div class="field col-12">
+          <label class="label" for="rdr_resposta">Resposta da Cooperativa <span style="color:var(--error)">*</span></label>
+          <textarea class="textarea" id="rdr_resposta" rows="8"
+            placeholder="Redija a resposta aqui. Cada linha em branco gera um novo parágrafo no documento..."></textarea>
+        </div>
+
+        <h3 class="section-title">Signatário — Assinatura gov.br</h3>
+
+        <div class="field col-6">
+          <label class="label" for="rdr_sig_nome">Nome do Signatário <span style="color:var(--error)">*</span></label>
+          <input class="input" id="rdr_sig_nome" type="text">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="rdr_sig_email">E-mail do Signatário <span style="color:var(--error)">*</span></label>
+          <input class="input" id="rdr_sig_email" type="email">
+        </div>
+        <div class="field col-12">
+          <label class="label" for="rdr_sig_cargo">Cargo do Signatário</label>
+          <input class="input" id="rdr_sig_cargo" type="text">
+        </div>
+
+        <div class="field col-12" style="margin-top:8px;">
+          <button class="btn btn-primary" id="btnGerarRdr" type="button" onclick="gerarRdr()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+            Gerar Resposta e Enviar para Assinatura
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABA: Ouvidoria — Assinaturas ===================== -->
+<section id="aba-ouvidoria-assinaturas" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Assinaturas — Ouvidoria</h1>
+      <p class="page-sub">RDRs aguardando assinatura eletrônica gov.br.</p>
+    </div>
+    <button class="btn btn-ghost" onclick="carregarRdrPendentes()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Atualizar
+    </button>
+  </div>
+
+  <div class="help-box" style="margin-bottom:24px;">
+    <strong style="color:var(--primary-2);">Fluxo de assinatura — 1 etapa:</strong>
+    <ol>
+      <li>O signatário recebe um e-mail, baixa o PDF, assina no
+        <a class="link-inline" href="https://assinador.iti.br/" target="_blank" rel="noopener">Assinador gov.br</a>
+        e envia o arquivo de volta. O RDR é então arquivado.</li>
+    </ol>
+  </div>
+
+  <div id="listaRdrPendentes" class="sign-list"></div>
+  <div id="rdrPendentesVazio" class="card hidden" style="margin-top:0;">
+    <div class="accent"></div>
+    <div class="empty">Nenhum RDR aguardando assinatura no momento.</div>
+  </div>
+</section>
+
+<!-- ===================== ABA: Ouvidoria — Arquivo ===================== -->
+<section id="aba-ouvidoria-arquivo" class="tab-panel hidden">
+  <div class="page-head row">
+    <div>
+      <h1 class="page-title">Arquivo — Ouvidoria</h1>
+      <p class="page-sub">Histórico de respostas de ouvidoria finalizadas.</p>
+    </div>
+    <button class="btn btn-ghost" onclick="carregarRdrArquivo()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Atualizar
+    </button>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="accent"></div>
+    <div class="card-body" style="padding:12px 16px;">
+      <div class="table-filters">
+        <div class="field" style="margin:0;flex:1;">
+          <input class="input" id="filtroRdrNumero" type="text" placeholder="Filtrar por número RDR..." oninput="filtrarRdrArquivo()">
+        </div>
+        <div class="field" style="margin:0;flex:1;">
+          <input class="input" id="filtroRdrDestinatario" type="text" placeholder="Filtrar por reclamante..." oninput="filtrarRdrArquivo()">
+        </div>
+        <span class="table-count" id="rdrArquivoContador">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="accent"></div>
+    <div style="overflow-x:auto;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>RDR Nº</th>
+            <th>Data</th>
+            <th>Reclamante</th>
+            <th>Signatário</th>
+            <th>Status</th>
+            <th class="center">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaRdrArquivo">
+          <tr><td colspan="6" class="empty">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
