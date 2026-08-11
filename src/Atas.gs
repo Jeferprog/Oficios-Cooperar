@@ -34,7 +34,7 @@ var CFG_ATAS = {
 };
 
 /* ------------------------------------------------------------------ *
- * Infraestrutura da aba (criação preguiçosa)
+ * Infraestrutura da aba (criação preguiçosa + migração de colunas)
  * ------------------------------------------------------------------ */
 function getAbaAtas_() {
   var ss = getPlanilha_();
@@ -44,18 +44,26 @@ function getAbaAtas_() {
     aba.appendRow(CFG_ATAS.COLUNAS);
     aba.setFrozenRows(1);
     aba.getRange(1, 1, 1, CFG_ATAS.COLUNAS.length).setFontWeight('bold');
-    // numero e dataHora como TEXTO (evita conversão automática em data)
     var cN = CFG_ATAS.COLUNAS.indexOf('numero') + 1;
     var cD = CFG_ATAS.COLUNAS.indexOf('dataHora') + 1;
     aba.getRange(2, cN, aba.getMaxRows() - 1, 1).setNumberFormat('@');
     aba.getRange(2, cD, aba.getMaxRows() - 1, 1).setNumberFormat('@');
+  } else {
+    // Migração: adiciona colunas que faltam se a aba foi criada em versão anterior
+    var cabecalho = aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0];
+    var faltam = CFG_ATAS.COLUNAS.filter(function (c) { return cabecalho.indexOf(c) === -1; });
+    if (faltam.length) {
+      faltam.forEach(function (c) { aba.getRange(1, aba.getLastColumn() + 1).setValue(c); });
+      aba.getRange(1, 1, 1, aba.getLastColumn()).setFontWeight('bold');
+    }
   }
   return aba;
 }
 
 /**
  * Grava a linha da ata forçando as colunas numero e dataHora como texto,
- * para o Google Sheets não interpretá-las como data.
+ * para o Google Sheets não interpretá-las como data. Usa flush() para
+ * garantir que a escrita seja commitada antes de retornar.
  */
 function escreverLinhaAta_(obj, linha) {
   var aba = getAbaAtas_();
@@ -64,7 +72,12 @@ function escreverLinhaAta_(obj, linha) {
   var cD = CFG_ATAS.COLUNAS.indexOf('dataHora') + 1;
   aba.getRange(linha, cN).setNumberFormat('@');
   aba.getRange(linha, cD).setNumberFormat('@');
-  aba.getRange(linha, 1, 1, CFG_ATAS.COLUNAS.length).setValues([ataObjetoParaLinha_(obj)]);
+  // converte campos de texto sensíveis para garantir que não sejam Date
+  var row = ataObjetoParaLinha_(obj);
+  row[cN - 1] = String(row[cN - 1] || '');
+  row[cD - 1] = String(row[cD - 1] || '');
+  aba.getRange(linha, 1, 1, CFG_ATAS.COLUNAS.length).setValues([row]);
+  SpreadsheetApp.flush();
   return linha;
 }
 
@@ -222,8 +235,18 @@ function listarAtas(filtro) {
   var aba = getAbaAtas_();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
-  var valores = aba.getRange(2, 1, ultima - 1, CFG_ATAS.COLUNAS.length).getValues();
-  var lista = valores.map(ataLinhaParaObjeto_).map(decorarAta_);
+  // lê até onde há dados (respeitando o máximo de colunas configurado)
+  var numCols = Math.min(CFG_ATAS.COLUNAS.length, aba.getLastColumn());
+  var valores = aba.getRange(2, 1, ultima - 1, numCols).getValues();
+  var lista = [];
+  for (var i = 0; i < valores.length; i++) {
+    // garante que a linha tem tamanho adequado (preenche colunas extras com '')
+    var row = valores[i];
+    while (row.length < CFG_ATAS.COLUNAS.length) row.push('');
+    var obj = ataLinhaParaObjeto_(row);
+    if (!String(obj.id || '').trim()) continue; // ignora linhas vazias/sem id
+    lista.push(decorarAta_(obj));
+  }
   if (filtro === 'concluidas') lista = lista.filter(function (a) { return a.status === CFG_ATAS.STATUS.CONCLUIDA; });
   else if (filtro === 'elaboracao') lista = lista.filter(function (a) { return a.status === CFG_ATAS.STATUS.ELAB; });
   // mais recentes primeiro
@@ -338,7 +361,7 @@ function gerarAtaDocumento(id) {
   reg.docGeradoId = res.docId;
   reg.pdfGeradoId = res.pdfId;
   reg.atualizadoEm = new Date().toISOString();
-  getAbaAtas_().getRange(achado.linha, 1, 1, CFG_ATAS.COLUNAS.length).setValues([ataObjetoParaLinha_(reg)]);
+  escreverLinhaAta_(reg, achado.linha);
 
   return { ok: true, docUrl: res.docUrl, mensagem: 'Documento (rascunho) gerado. Abra para revisar, imprimir e coletar as assinaturas.' };
 }

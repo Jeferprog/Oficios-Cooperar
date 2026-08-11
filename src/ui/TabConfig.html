@@ -2,14 +2,21 @@
 <section id="aba-config" class="tab-panel hidden">
   <div class="page-head">
     <h1 class="page-title">Configurações</h1>
-    <p class="page-sub">Dados institucionais usados no cabeçalho dos ofícios e valores padrão.</p>
+    <p class="page-sub">Dados institucionais e preferências do sistema.</p>
   </div>
 
+  <!-- ===== CARD: Ofícios ===== -->
   <div class="card" style="margin-bottom:24px;">
     <div class="accent"></div>
     <div class="card-body">
+      <div class="cfg-card-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <span>Ofícios</span>
+      </div>
+
       <form id="formConfig" class="form-grid" onsubmit="return false;">
-        <h3 class="section-title">Identificação da Cooperativa</h3>
+
+        <h3 class="section-title">Identificação nos Ofícios</h3>
 
         <div class="field col-6">
           <label class="label" for="cfg_coop_nome">Nome da Cooperativa</label>
@@ -28,17 +35,12 @@
           <input class="input" id="cfg_oficio_assunto_prefixo" type="text" placeholder="Abertura de Parâmetro">
         </div>
 
-        <h3 class="section-title">Numeração e Notificações</h3>
+        <h3 class="section-title">Numeração</h3>
 
         <div class="field col-4">
           <label class="label" for="cfg_numero_inicial">Número inicial (ofícios)</label>
           <input class="input right" id="cfg_numero_inicial" type="number" min="1" step="1" placeholder="1">
           <span class="hint">O próximo ofício será sempre o maior número já emitido + 1, nunca abaixo deste valor. (Atas têm numeração manual.)</span>
-        </div>
-        <div class="field col-8">
-          <label class="label" for="cfg_ata_email_conclusao">E-mail para notificação de conclusão de ata</label>
-          <input class="input" id="cfg_ata_email_conclusao" type="email" placeholder="destinatario@cooperativa.coop.br">
-          <span class="hint">Recebe um aviso sempre que uma ata for concluída no repositório.</span>
         </div>
 
         <h3 class="section-title">Logo do Cabeçalho</h3>
@@ -59,31 +61,6 @@
             </div>
           </div>
           <span class="hint" id="cfgLogoOrigem"></span>
-        </div>
-
-        <h3 class="section-title">Cabeçalho da Ata (identificação da cooperativa)</h3>
-        <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
-          Aparece ao lado do logo, no topo do documento gerado da ata.
-        </p>
-        <div class="field col-12">
-          <label class="label" for="cfg_coop_nome_completo">Nome completo / razão social</label>
-          <input class="input" id="cfg_coop_nome_completo" type="text" placeholder="Cooperativa de Crédito e Investimento com Interação Solidária Cooperar - Cresol Cooperar">
-        </div>
-        <div class="field col-6">
-          <label class="label" for="cfg_coop_cnpj">CNPJ</label>
-          <input class="input" id="cfg_coop_cnpj" type="text" placeholder="05.983.995/0001-71">
-        </div>
-        <div class="field col-6">
-          <label class="label" for="cfg_coop_nire">NIRE</label>
-          <input class="input" id="cfg_coop_nire" type="text" placeholder="43400089012">
-        </div>
-        <div class="field col-8">
-          <label class="label" for="cfg_coop_endereco">Endereço</label>
-          <input class="input" id="cfg_coop_endereco" type="text" placeholder="Avenida Getúlio Vargas, 380, Humaitá, RS, CEP 98.670-000">
-        </div>
-        <div class="field col-4">
-          <label class="label" for="cfg_coop_telefone">Telefone</label>
-          <input class="input" id="cfg_coop_telefone" type="text" placeholder="55 2013-1441">
         </div>
 
         <h3 class="section-title">Signatários Padrão de Ofício (opcional)</h3>
@@ -116,16 +93,68 @@
           <input class="input" id="cfg_sig2_cargo_padrao" type="text">
         </div>
 
-        <div class="form-actions">
-          <button type="button" class="btn btn-primary" onclick="salvarConfig()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-            Salvar Configurações
-          </button>
-        </div>
       </form>
     </div>
   </div>
 
+  <!-- ===== CARD: Atas ===== -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="accent"></div>
+    <div class="card-body">
+      <div class="cfg-card-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Atas</span>
+      </div>
+
+      <form class="form-grid" onsubmit="return false;">
+
+        <h3 class="section-title">Notificações</h3>
+
+        <div class="field col-8">
+          <label class="label" for="cfg_ata_email_conclusao">E-mail para notificação de conclusão de ata</label>
+          <input class="input" id="cfg_ata_email_conclusao" type="email" placeholder="destinatario@cooperativa.coop.br">
+          <span class="hint">Recebe um aviso sempre que uma ata for concluída no repositório.</span>
+        </div>
+
+        <h3 class="section-title">Cabeçalho do Documento da Ata</h3>
+        <p class="col-12" style="color:var(--on-surface-variant);font-size:14px;margin-top:-8px;">
+          Aparece ao lado do logo, no topo do documento gerado da ata.
+        </p>
+
+        <div class="field col-12">
+          <label class="label" for="cfg_coop_nome_completo">Nome completo / razão social</label>
+          <input class="input" id="cfg_coop_nome_completo" type="text" placeholder="Cooperativa de Crédito e Investimento com Interação Solidária Cooperar - Cresol Cooperar">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_cnpj">CNPJ</label>
+          <input class="input" id="cfg_coop_cnpj" type="text" placeholder="05.983.995/0001-71">
+        </div>
+        <div class="field col-6">
+          <label class="label" for="cfg_coop_nire">NIRE</label>
+          <input class="input" id="cfg_coop_nire" type="text" placeholder="43400089012">
+        </div>
+        <div class="field col-8">
+          <label class="label" for="cfg_coop_endereco">Endereço</label>
+          <input class="input" id="cfg_coop_endereco" type="text" placeholder="Avenida Getúlio Vargas, 380, Humaitá, RS, CEP 98.670-000">
+        </div>
+        <div class="field col-4">
+          <label class="label" for="cfg_coop_telefone">Telefone</label>
+          <input class="input" id="cfg_coop_telefone" type="text" placeholder="55 2013-1441">
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== SALVAR ===== -->
+  <div style="display:flex;justify-content:flex-end;margin-bottom:24px;">
+    <button type="button" class="btn btn-primary" onclick="salvarConfig()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Salvar Configurações
+    </button>
+  </div>
+
+  <!-- ===== CARD: Info do sistema ===== -->
   <div class="card">
     <div class="accent"></div>
     <div class="card-body">
