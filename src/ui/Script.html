@@ -14,6 +14,8 @@ var estado = { usuario: '', urlWebApp: '', config: {}, contadores: {}, perfil: '
 var arquivoCache = [];
 var assinaturasCache = [];
 var modalCtx = { numero: null, token: null, base64: null, filename: null };
+var rascunhoAtualNumero = null; // número do rascunho carregado no formulário
+var sig2Ativo = true;           // 2º signatário visível no formulário
 
 /* ---------- Ponte com o servidor (Promise) ---------- */
 function gs(fnName) {
@@ -48,6 +50,7 @@ function aplicarEstadoInicial() {
   aplicarSignatariosPadraoRdr();
   atualizarBadgeRdr();
   aplicarControleAcesso();
+  carregarRascunhos();
 }
 
 /* ---------- Controle de acesso (cliente) ---------- */
@@ -253,7 +256,7 @@ function inserirModeloParecer() {
 }
 
 function coletarFormulario() {
-  return {
+  var dados = {
     modalidade: val('modalidade'),
     associado: val('associado'),
     cpfCnpj: val('cpfCnpj'),
@@ -267,10 +270,29 @@ function coletarFormulario() {
     sig1Nome: val('sig1Nome'),
     sig1Email: val('sig1Email'),
     sig1Cargo: val('sig1Cargo'),
-    sig2Nome: val('sig2Nome'),
-    sig2Email: val('sig2Email'),
-    sig2Cargo: val('sig2Cargo')
+    sig2Nome: sig2Ativo ? val('sig2Nome') : '',
+    sig2Email: sig2Ativo ? val('sig2Email') : '',
+    sig2Cargo: sig2Ativo ? val('sig2Cargo') : ''
   };
+  if (rascunhoAtualNumero) dados.rascunhoNumero = rascunhoAtualNumero;
+  return dados;
+}
+
+/* ---------- 2º Signatário — toggle ---------- */
+function toggleSig2() {
+  sig2Ativo = !sig2Ativo;
+  var bloco = document.getElementById('blocoSig2');
+  var btn = document.getElementById('btnToggleSig2');
+  if (sig2Ativo) {
+    bloco.style.display = 'contents';
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg> Remover 2º Signatário';
+  } else {
+    bloco.style.display = 'none';
+    ['sig2Nome','sig2Email','sig2Cargo'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = '';
+    });
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Adicionar 2º Signatário';
+  }
 }
 
 function gerarOficio() {
@@ -278,9 +300,8 @@ function gerarOficio() {
   var faltando = [];
   if (!dados.modalidade) faltando.push('Modalidade');
   if (!dados.associado) faltando.push('Associado');
-  // CPF/CNPJ e Valor são opcionais: em branco, o ofício sai com "Não definido"
   if (!dados.sig1Nome || !dados.sig1Email) faltando.push('1º Signatário (nome e e-mail)');
-  if (!dados.sig2Nome || !dados.sig2Email) faltando.push('2º Signatário (nome e e-mail)');
+  if (sig2Ativo && (!dados.sig2Nome || !dados.sig2Email)) faltando.push('2º Signatário (nome e e-mail)');
   if (faltando.length) { toast('Preencha: ' + faltando.join(', '), 'err'); return; }
 
   var btn = document.getElementById('btnGerar');
@@ -293,6 +314,7 @@ function gerarOficio() {
     limparFormulario();
     aplicarSignatariosPadrao();
     refreshBadges();
+    carregarRascunhos();
     mostrarAba('assinaturas');
   }).catch(function (err) {
     overlay(false); btn.disabled = false;
@@ -305,6 +327,108 @@ function limparFormulario() {
     'finalidade','produtosAtivos','garantias','motivoParecer',
     'sig1Nome','sig1Email','sig1Cargo','sig2Nome','sig2Email','sig2Cargo'];
   ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+  rascunhoAtualNumero = null;
+  // Reset 2º signatário para ativo
+  if (!sig2Ativo) toggleSig2();
+}
+
+/* ==========================================================================
+   RASCUNHOS DE OFÍCIO
+   ========================================================================== */
+function salvarRascunho() {
+  var dados = coletarFormulario();
+  var btn = document.getElementById('btnRascunho');
+  if (btn) btn.disabled = true;
+  overlay(true, 'Salvando rascunho...');
+  gs('salvarRascunhoOficio', dados).then(function (r) {
+    overlay(false); if (btn) btn.disabled = false;
+    if (!r.ok) { toast(r.mensagem || 'Erro ao salvar.', 'err'); return; }
+    rascunhoAtualNumero = r.numero;
+    toast(r.mensagem, 'ok');
+    carregarRascunhos();
+  }).catch(function (err) {
+    overlay(false); if (btn) btn.disabled = false;
+    toast('Erro: ' + err, 'err');
+  });
+}
+
+function carregarRascunhos() {
+  gs('listarOficios', 'rascunhos').then(function (lista) {
+    var bloco = document.getElementById('blocoRascunhos');
+    var container = document.getElementById('listaRascunhos');
+    if (!lista || !lista.length) {
+      if (bloco) bloco.classList.add('hidden');
+      return;
+    }
+    if (bloco) bloco.classList.remove('hidden');
+    container.innerHTML = lista.map(function (o) {
+      var desc = esc(o.associado || o.modalidade || '(sem descrição)');
+      var data = formatarData(o.atualizadoEm || o.dataCriacao);
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--outline-variant);gap:8px;flex-wrap:wrap;">' +
+        '<div>' +
+          '<span class="pill rascunho" style="margin-right:8px;">Rascunho</span>' +
+          '<b style="font-size:14px;">' + desc + '</b>' +
+          '<span style="font-size:12px;color:var(--on-surface-variant);margin-left:8px;">salvo em ' + data + '</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button class="btn btn-ghost" style="font-size:12px;padding:4px 10px;" onclick="abrirRascunho(' + o.numero + ')">Editar</button>' +
+          '<button class="btn btn-ghost" style="font-size:12px;padding:4px 10px;color:var(--error);" onclick="confirmarExcluirRascunho(' + o.numero + ')">Excluir</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }).catch(function () {});
+}
+
+function abrirRascunho(numero) {
+  gs('listarOficios', 'rascunhos').then(function (lista) {
+    var o = null;
+    for (var i = 0; i < lista.length; i++) {
+      if (Number(lista[i].numero) === Number(numero)) { o = lista[i]; break; }
+    }
+    if (!o) { toast('Rascunho não encontrado.', 'err'); return; }
+
+    // Preenche o formulário com os dados do rascunho
+    var campos = ['modalidade','associado','cpfCnpj','prazoOperacao','finalidade',
+                  'produtosAtivos','garantias','motivoParecer',
+                  'sig1Nome','sig1Email','sig1Cargo','sig2Nome','sig2Email','sig2Cargo'];
+    campos.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = o[id] || '';
+    });
+    // Campos numéricos formatados
+    var elValor = document.getElementById('valorOperacao');
+    if (elValor) elValor.value = o.valorOperacao ? formatarNumeroCampo(o.valorOperacao) : '';
+    var elTaxa = document.getElementById('taxaNegociada');
+    if (elTaxa) elTaxa.value = o.taxaNegociada ? String(o.taxaNegociada).replace('.', ',') : '';
+
+    // Ativa/desativa 2º signatário conforme o rascunho
+    var tem2 = !!(o.sig2Nome || o.sig2Email);
+    if (tem2 && !sig2Ativo) toggleSig2();
+    if (!tem2 && sig2Ativo) toggleSig2();
+
+    rascunhoAtualNumero = numero;
+    toast('Rascunho carregado.', 'ok');
+    mostrarAba('geracao');
+  }).catch(function (err) { toast('Erro ao abrir rascunho: ' + err, 'err'); });
+}
+
+function confirmarExcluirRascunho(numero) {
+  if (!confirm('Excluir este rascunho permanentemente?')) return;
+  overlay(true, 'Excluindo rascunho...');
+  gs('excluirRascunho', numero).then(function (r) {
+    overlay(false);
+    toast(r.mensagem, r.ok ? 'ok' : 'err');
+    if (r.ok && rascunhoAtualNumero === numero) {
+      rascunhoAtualNumero = null;
+    }
+    carregarRascunhos();
+  }).catch(function (err) { overlay(false); toast('Erro: ' + err, 'err'); });
+}
+
+function formatarNumeroCampo(n) {
+  // Formata número float para campo de moeda "1.234,56"
+  var v = Number(n) || 0;
+  return v.toFixed(2).replace('.', ',');
 }
 
 /* ==========================================================================
@@ -354,7 +478,7 @@ function cardAssinatura(o) {
         pill(o.status, o.statusLabel) +
       '</div>' +
       '<div class="sign-meta mono">' + esc(o.valorFormatado) + ' · Criado em ' + formatarData(o.dataCriacao) + '</div>' +
-      stepper(o.status) +
+      stepper(o.status, o) +
       '<div class="sign-meta">Pendente com: <b>' + esc(signerNome || '—') + '</b> · ' + esc(signerEmail || '') + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">' +
         '<button class="btn btn-primary" onclick="abrirModalAssinatura(' + o.numero + ')">Registrar assinatura</button>' +
@@ -370,16 +494,28 @@ function proximaOrdemDe(status) {
   return 0;
 }
 
-function stepper(status) {
+function stepper(status, oficio) {
+  var chk = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  function node(cls, txt, icon) {
+    return '<div class="step ' + cls + '"><span class="circle">' + icon + '</span><span class="txt">' + txt + '</span></div>';
+  }
+  // Fluxo de 1 assinatura: sem sig2Email no ofício
+  var semSig2 = oficio && !oficio.sig2Email;
+  if (semSig2) {
+    var s1 = (status === STATUS.AGUARDA_1) ? 'active' : 'done';
+    var s2 = (status === STATUS.FINALIZADO) ? 'done' : '';
+    var l1 = (s1 === 'done') ? 'done' : '';
+    return '<div class="stepper">' +
+      node(s1, '1ª assinatura', s1 === 'done' ? chk : '1') +
+      '<span class="step-line ' + l1 + '"></span>' +
+      node(s2, 'Concluído', s2 === 'done' ? chk : '2') +
+    '</div>';
+  }
   var s1 = (status === STATUS.AGUARDA_1) ? 'active' : 'done';
   var s2 = (status === STATUS.FINALIZADO) ? 'done' : (status === STATUS.AGUARDA_2 ? 'active' : '');
   var s3 = (status === STATUS.FINALIZADO) ? 'done' : '';
   var l1 = (s1 === 'done') ? 'done' : '';
   var l2 = (s2 === 'done') ? 'done' : '';
-  function node(cls, txt, icon) {
-    return '<div class="step ' + cls + '"><span class="circle">' + icon + '</span><span class="txt">' + txt + '</span></div>';
-  }
-  var chk = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   return '<div class="stepper">' +
     node(s1, '1ª assinatura', s1 === 'done' ? chk : '1') +
     '<span class="step-line ' + l1 + '"></span>' +
@@ -455,7 +591,7 @@ function abrirModalComOficio(o) {
           '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
         '</button>' +
       '</div>' +
-      stepper(o.status) +
+      stepper(o.status, o) +
       '<div class="info-row"><span class="k">Associado</span><span class="v">' + esc(o.associado) + '</span></div>' +
       '<div class="info-row"><span class="k">Modalidade</span><span class="v">' + esc(o.modalidade) + '</span></div>' +
       '<div class="info-row"><span class="k">Valor</span><span class="v mono">' + esc(o.valorFormatado) + '</span></div>' +

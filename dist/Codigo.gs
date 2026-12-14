@@ -42,6 +42,7 @@ var CFG = {
 
   // Estados do ofício ao longo do fluxo de assinatura
   STATUS: {
+    RASCUNHO: 'RASCUNHO',
     AGUARDA_1: 'AGUARDANDO_ASSINATURA_1',
     AGUARDA_2: 'AGUARDANDO_ASSINATURA_2',
     FINALIZADO: 'FINALIZADO',
@@ -50,6 +51,7 @@ var CFG = {
 
   // Rótulos amigáveis para exibição
   STATUS_LABEL: {
+    RASCUNHO: 'Rascunho',
     AGUARDANDO_ASSINATURA_1: 'Aguardando 1ª assinatura',
     AGUARDANDO_ASSINATURA_2: 'Aguardando 2ª assinatura',
     FINALIZADO: 'Finalizado',
@@ -739,6 +741,8 @@ function proximoNumero_() {
 /**
  * Cria um novo ofício: valida, numera, gera o documento/PDF, grava e
  * dispara a notificação para o 1º signatário.
+ * Se dados.rascunhoNumero for fornecido, converte o rascunho existente em vez
+ * de criar uma nova linha.
  * @param {Object} dados campos do formulário de Geração.
  * @return {Object} resultado { ok, numero, numeroFormatado, mensagem }.
  */
@@ -754,14 +758,23 @@ function criarOficio(dados) {
   lock.waitLock(30000);
   try {
     var aba = getAbaOficios_();
-    var numero = proximoNumero_();
-    var ano = new Date().getFullYear();
+
+    // Verificar se é conversão de rascunho
+    var existente = null;
+    if (dados.rascunhoNumero) {
+      var achado = localizarLinha_(dados.rascunhoNumero);
+      if (achado && achado.obj.status === CFG.STATUS.RASCUNHO) existente = achado;
+    }
+
+    var numero = existente ? existente.obj.numero : proximoNumero_();
+    var ano = existente ? existente.obj.ano : new Date().getFullYear();
+    var dataCriacao = existente ? existente.obj.dataCriacao : new Date().toISOString();
     var token = Utilities.getUuid().replace(/-/g, '');
 
     var registro = {
       numero: numero,
       ano: ano,
-      dataCriacao: new Date().toISOString(),
+      dataCriacao: dataCriacao,
       modalidade: (dados.modalidade || '').trim(),
       associado: (dados.associado || '').trim(),
       cpfCnpj: (dados.cpfCnpj || '').trim(),
@@ -794,7 +807,11 @@ function criarOficio(dados) {
     registro.docId = doc.docId;
     registro.pdfGeradoId = doc.pdfId;
 
-    aba.appendRow(objetoParaLinha_(registro));
+    if (existente) {
+      aba.getRange(existente.linha, 1, 1, CFG.COLUNAS.length).setValues([objetoParaLinha_(registro)]);
+    } else {
+      aba.appendRow(objetoParaLinha_(registro));
+    }
 
     // Notifica o 1º signatário
     var envio = { enviado: false, erro: '' };
@@ -821,6 +838,104 @@ function criarOficio(dados) {
   }
 }
 
+/**
+ * Salva (ou atualiza) um rascunho de ofício sem gerar documento nem enviar e-mail.
+ * Se dados.rascunhoNumero for fornecido e existir um rascunho com esse número,
+ * o rascunho existente é atualizado; caso contrário, cria uma nova linha.
+ * @param {Object} dados campos do formulário.
+ * @return {Object} { ok, numero, numeroFormatado, mensagem }
+ */
+function salvarRascunhoOficio(dados) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_I, CFG_USUARIOS.PERFIS.PERFIL_II,
+    CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var aba = getAbaOficios_();
+    var existente = null;
+    if (dados.rascunhoNumero) {
+      var achado = localizarLinha_(dados.rascunhoNumero);
+      if (achado && achado.obj.status === CFG.STATUS.RASCUNHO) existente = achado;
+    }
+
+    var numero = existente ? existente.obj.numero : proximoNumero_();
+    var ano = existente ? existente.obj.ano : new Date().getFullYear();
+    var dataCriacao = existente ? existente.obj.dataCriacao : new Date().toISOString();
+
+    var registro = {
+      numero: numero,
+      ano: ano,
+      dataCriacao: dataCriacao,
+      modalidade: (dados.modalidade || '').trim(),
+      associado: (dados.associado || '').trim(),
+      cpfCnpj: (dados.cpfCnpj || '').trim(),
+      valorOperacao: paraNumero_(dados.valorOperacao),
+      prazoOperacao: (dados.prazoOperacao || '').trim(),
+      taxaNegociada: paraNumero_(dados.taxaNegociada),
+      finalidade: (dados.finalidade || '').trim(),
+      produtosAtivos: (dados.produtosAtivos || '').trim(),
+      garantias: (dados.garantias || '').trim(),
+      motivoParecer: (dados.motivoParecer || '').trim(),
+      sig1Nome: (dados.sig1Nome || '').trim(),
+      sig1Email: (dados.sig1Email || '').trim().toLowerCase(),
+      sig1Cargo: (dados.sig1Cargo || '').trim(),
+      sig2Nome: (dados.sig2Nome || '').trim(),
+      sig2Email: (dados.sig2Email || '').trim().toLowerCase(),
+      sig2Cargo: (dados.sig2Cargo || '').trim(),
+      status: CFG.STATUS.RASCUNHO,
+      dataAssinatura1: '',
+      dataAssinatura2: '',
+      docId: '',
+      pdfGeradoId: '',
+      pdfAssinadoId: '',
+      token: '',
+      criadoPor: obterEmailUsuario_(),
+      atualizadoEm: new Date().toISOString()
+    };
+
+    if (existente) {
+      aba.getRange(existente.linha, 1, 1, CFG.COLUNAS.length).setValues([objetoParaLinha_(registro)]);
+    } else {
+      aba.appendRow(objetoParaLinha_(registro));
+    }
+    SpreadsheetApp.flush();
+
+    return {
+      ok: true,
+      numero: numero,
+      numeroFormatado: formatarNumero_(numero, ano),
+      mensagem: 'Rascunho ' + formatarNumero_(numero, ano) + ' salvo.'
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Exclui permanentemente um rascunho (remove a linha da planilha).
+ * Só funciona para linhas com status RASCUNHO.
+ */
+function excluirRascunho(numero) {
+  try { verificarAcesso_([CFG_USUARIOS.PERFIS.PERFIL_I, CFG_USUARIOS.PERFIS.PERFIL_II,
+    CFG_USUARIOS.PERFIS.PERFIL_III, CFG_USUARIOS.PERFIS.ADMIN]); } catch (e) { return { ok: false, mensagem: String(e) }; }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var achado = localizarLinha_(numero);
+    if (!achado) return { ok: false, mensagem: 'Rascunho não encontrado.' };
+    if (achado.obj.status !== CFG.STATUS.RASCUNHO) {
+      return { ok: false, mensagem: 'Este registro não é um rascunho.' };
+    }
+    getAbaOficios_().deleteRow(achado.linha);
+    SpreadsheetApp.flush();
+    return { ok: true, mensagem: 'Rascunho excluído.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function paraNumero_(v) {
   if (typeof v === 'number') return v;
   if (v === null || v === undefined || v === '') return 0;
@@ -840,7 +955,10 @@ function validarDadosOficio_(d) {
   if (!d.associado) erros.push('Associado é obrigatório.');
   // CPF/CNPJ e Valor são opcionais: quando vazios/zerados, o ofício exibe "Não definido".
   if (!d.sig1Nome || !d.sig1Email) erros.push('1º signatário (nome e e-mail) é obrigatório.');
-  if (!d.sig2Nome || !d.sig2Email) erros.push('2º signatário (nome e e-mail) é obrigatório.');
+  // 2º signatário é opcional: só valida se tiver preenchimento parcial
+  if ((d.sig2Nome || d.sig2Email) && (!d.sig2Nome || !d.sig2Email)) {
+    erros.push('2º signatário: preencha nome e e-mail ou deixe ambos em branco.');
+  }
   if (d.sig1Email && !ehEmailValido_(d.sig1Email)) erros.push('E-mail do 1º signatário inválido.');
   if (d.sig2Email && !ehEmailValido_(d.sig2Email)) erros.push('E-mail do 2º signatário inválido.');
   return erros;
@@ -868,11 +986,12 @@ function listarOficios(filtro) {
   var lista = valores.map(linhaParaObjeto_);
 
   var filtrada = lista.filter(function (o) {
+    if (filtro === 'rascunhos') return o.status === CFG.STATUS.RASCUNHO;
     if (filtro === 'finalizados') return o.status === CFG.STATUS.FINALIZADO;
     if (filtro === 'pendentes') {
       return o.status === CFG.STATUS.AGUARDA_1 || o.status === CFG.STATUS.AGUARDA_2;
     }
-    return true; // todos
+    return o.status !== CFG.STATUS.RASCUNHO; // todos (exclui rascunhos)
   });
 
   filtrada.sort(function (a, b) { return Number(a.numero) - Number(b.numero); });
@@ -941,6 +1060,7 @@ function contarPorStatus() {
   var status = aba.getRange(2, colStatus, ultima - 1, 1).getValues();
   for (var i = 0; i < status.length; i++) {
     var s = status[i][0];
+    if (s === CFG.STATUS.RASCUNHO) continue; // rascunhos não entram nos contadores
     r.total++;
     if (s === CFG.STATUS.AGUARDA_1) { r.aguardando1++; r.pendentes++; }
     else if (s === CFG.STATUS.AGUARDA_2) { r.aguardando2++; r.pendentes++; }
@@ -1280,7 +1400,23 @@ function registrarAssinatura(payload) {
 
     var ordem;
     if (o.status === CFG.STATUS.AGUARDA_1) {
-      // 1ª assinatura
+      // Sem 2º signatário: finaliza diretamente após a 1ª assinatura
+      if (!o.sig2Email) {
+        var pastaAssinadosDireto = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_ASSINADOS));
+        var fDireto = pastaAssinadosDireto.createFile(blob);
+        o.pdfAssinadoId = fDireto.getId();
+        o.dataAssinatura1 = new Date().toISOString();
+        o.status = CFG.STATUS.FINALIZADO;
+        atualizarOficio_(achado.linha, o);
+        try { notificarFinalizado_(o); } catch (e) {}
+        return {
+          ok: true,
+          finalizado: true,
+          mensagem: 'Ofício ' + formatarNumero_(o.numero, o.ano) + ' finalizado com 1 assinatura e arquivado.'
+        };
+      }
+
+      // 1ª assinatura — 2º signatário a seguir
       var pastaGerados = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_GERADOS));
       var f1 = pastaGerados.createFile(blob);
       o.pdfAssinadoId = f1.getId();

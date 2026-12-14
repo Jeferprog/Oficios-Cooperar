@@ -23,6 +23,7 @@ var CFG = {
 
   // Estados do ofício ao longo do fluxo de assinatura
   STATUS: {
+    RASCUNHO: 'RASCUNHO',
     AGUARDA_1: 'AGUARDANDO_ASSINATURA_1',
     AGUARDA_2: 'AGUARDANDO_ASSINATURA_2',
     FINALIZADO: 'FINALIZADO',
@@ -31,6 +32,7 @@ var CFG = {
 
   // Rótulos amigáveis para exibição
   STATUS_LABEL: {
+    RASCUNHO: 'Rascunho',
     AGUARDANDO_ASSINATURA_1: 'Aguardando 1ª assinatura',
     AGUARDANDO_ASSINATURA_2: 'Aguardando 2ª assinatura',
     FINALIZADO: 'Finalizado',
