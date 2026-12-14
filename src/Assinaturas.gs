@@ -116,7 +116,23 @@ function registrarAssinatura(payload) {
 
     var ordem;
     if (o.status === CFG.STATUS.AGUARDA_1) {
-      // 1ª assinatura
+      // Sem 2º signatário: finaliza diretamente após a 1ª assinatura
+      if (!o.sig2Email) {
+        var pastaAssinadosDireto = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_ASSINADOS));
+        var fDireto = pastaAssinadosDireto.createFile(blob);
+        o.pdfAssinadoId = fDireto.getId();
+        o.dataAssinatura1 = new Date().toISOString();
+        o.status = CFG.STATUS.FINALIZADO;
+        atualizarOficio_(achado.linha, o);
+        try { notificarFinalizado_(o); } catch (e) {}
+        return {
+          ok: true,
+          finalizado: true,
+          mensagem: 'Ofício ' + formatarNumero_(o.numero, o.ano) + ' finalizado com 1 assinatura e arquivado.'
+        };
+      }
+
+      // 1ª assinatura — 2º signatário a seguir
       var pastaGerados = DriveApp.getFolderById(props.getProperty(CFG.PROP_PASTA_GERADOS));
       var f1 = pastaGerados.createFile(blob);
       o.pdfAssinadoId = f1.getId();
